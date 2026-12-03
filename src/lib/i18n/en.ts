@@ -374,6 +374,8 @@ export const en = {
       title: 'Set up your shop',
       subtitle: '“Shop” means any organisation running a queue — a clinic, a council office, a workshop.',
       nameLabel: 'Name',
+      addressLabel: 'Address',
+      addressHint: 'Used for your first queue — this is what customers see and search by. You can add more queues afterwards.',
       submit: 'Create shop',
     },
 
@@ -417,6 +419,7 @@ export const en = {
       nameOptionalHint: 'Optional while this is your only queue — a name only matters once there’s a second one to tell it apart from.',
       addressLabel: 'Address',
       addressHint: 'A fixed address, not your device’s location — this is what customers see and search by.',
+      advanced: 'Advanced settings',
       categoryLabel: 'Category',
       maxSizeLabel: 'Maximum queue size',
       avgServiceLabel: 'Average time per customer (minutes)',

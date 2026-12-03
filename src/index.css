@@ -348,6 +348,21 @@ button.link.danger { color: var(--danger); }
 }
 .error-details p { margin: 4px 0 0; }
 
+/* A collapsed group of settings most shops never need to touch — the
+   defaults shown closed already cover the common case. */
+.advanced-settings > summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 0;
+}
+.advanced-settings > summary::-webkit-details-marker { display: none; }
+.advanced-settings > summary::after { content: ' ▸'; }
+.advanced-settings[open] > summary::after { content: ' ▾'; }
+.advanced-settings .stack { margin-top: 8px; }
+
 .code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   letter-spacing: 0.12em;
