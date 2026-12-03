@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useCollection, useDoc } from '../../lib/hooks/useFirestore.js';
 import { staffOf } from '../../lib/firestore/queries.js';
-import { shopOwnerDoc } from '../../lib/firestore/paths.js';
+import { shopDoc, shopOwnerDoc } from '../../lib/firestore/paths.js';
+import { setExclusiveQueues } from '../../lib/firestore/writes.js';
 import { addStaff, messageOf, removeStaff } from '../../lib/functions.js';
 import { LocalizedLink } from '../../lib/i18n/LocalizedLink.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
@@ -17,6 +18,7 @@ import { useShopContext } from './ShopHome.js';
 export function ShopSettings() {
   const { t } = useT();
   const { shopId, shopName, isOwner } = useShopContext();
+  const shop = useDoc(isOwner ? shopDoc(shopId) : null);
   const { data: staff } = useCollection(
     isOwner ? staffOf(shopId) : null,
     `${shopId}/staff`,
@@ -28,6 +30,8 @@ export function ShopSettings() {
   const [error, setError] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const [showDelete, setShowDelete] = useState(false);
+  const [exclusiveBusy, setExclusiveBusy] = useState(false);
+  const [exclusiveError, setExclusiveError] = useState<string | null>(null);
 
   if (!isOwner) {
     return (
@@ -60,6 +64,14 @@ export function ShopSettings() {
       .finally(() => setBusy(false));
   }
 
+  function toggleExclusive(checked: boolean) {
+    setExclusiveBusy(true);
+    setExclusiveError(null);
+    void setExclusiveQueues(shopId, checked)
+      .catch((e: unknown) => setExclusiveError(messageOf(e)))
+      .finally(() => setExclusiveBusy(false));
+  }
+
   return (
     <main className="panel">
       <p>
@@ -73,6 +85,23 @@ export function ShopSettings() {
         <RenameShop shopId={shopId} shopName={shopName} heading="h2" />
         {owner.data?.email && (
           <p className="muted">{t('shop.settings.owner', { email: owner.data.email })}</p>
+        )}
+      </section>
+
+      <section className="stack">
+        <label className="checkbox">
+          <input
+            type="checkbox"
+            checked={shop.data?.exclusiveQueues ?? true}
+            disabled={exclusiveBusy || shop.loading}
+            onChange={(e) => toggleExclusive(e.target.checked)}
+          />
+          <span>{t('shop.settings.exclusiveLabel')}</span>
+        </label>
+        {exclusiveError && (
+          <p className="error" role="alert">
+            {exclusiveError}
+          </p>
         )}
       </section>
 
