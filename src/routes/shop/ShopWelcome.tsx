@@ -1,5 +1,12 @@
+import { useEffect } from 'react';
 import { LocalizedLink } from '../../lib/i18n/LocalizedLink.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
+
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+  }
+}
 
 const JUST_CREATED_KEY = 'qjume.justCreatedShop';
 
@@ -40,6 +47,17 @@ export function ShopWelcome({
   onContinue: () => void;
 }) {
   const { t } = useT();
+  // Google Ads "Tilmelding" conversion: this screen only ever shows once,
+  // right after a shop is actually created (see the flag functions above),
+  // so its mount is itself the conversion event — the same moment the
+  // Google-provided snippet would fire pasted into a page's own head.
+  useEffect(() => {
+    window.gtag?.('event', 'conversion', {
+      send_to: 'AW-18611166531/kqySCP7DvcQdEMO6v6pF',
+      value: 1.0,
+      currency: 'DKK',
+    });
+  }, []);
   return (
     <main className="panel business-welcome">
       <h1>{t('shop.created.title', { name: shopName })}</h1>
