@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { createShop } from '../../lib/firestore/writes.js';
 import { messageOf } from '../../lib/functions.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
+import { rememberJustCreated } from './ShopWelcome.js';
 import type { Shop } from '../../types/index.js';
 
 export function CreateShop({ ownerUid }: { ownerUid: string }) {
@@ -29,6 +30,12 @@ export function CreateShop({ ownerUid }: { ownerUid: string }) {
           stripeCustomerId: null,
           stripeSubscriptionId: null,
         };
+        // Set before the write, not after: Firestore's local cache applies
+        // the new doc (and fires ShopHome's shopsOwnedBy listener) the moment
+        // the write is issued, well before this await resolves with the
+        // server's ack — setting the flag afterwards would always lose that
+        // race.
+        rememberJustCreated();
         await createShop(ownerUid, shop);
       } catch (e) {
         setError(messageOf(e));

@@ -9,6 +9,7 @@ import { useT } from '../../lib/i18n/LanguageContext.js';
 import { SignIn } from './SignIn.js';
 import { CreateShop } from './CreateShop.js';
 import { BusinessWelcome, choseCreate, rememberChoseCreate } from './BusinessWelcome.js';
+import { ShopWelcome, forgetJustCreated, justCreated } from './ShopWelcome.js';
 
 export interface ShopContext {
   shopId: string;
@@ -46,6 +47,12 @@ export function ShopHome() {
     }
     return choseCreate();
   });
+  // Shown exactly once, right after this device created a shop — see
+  // ShopWelcome.tsx for why the flag lives there. Read live rather than
+  // cached at mount: this component is already mounted (rendering
+  // CreateShop) when the flag gets set, and a lazy useState initializer
+  // would never see that change once the owned shop's listener catches up.
+  const [welcomeDismissed, setWelcomeDismissed] = useState(false);
   const { data: ownedShops, loading: ownedLoading } = useCollection(
     user ? shopsOwnedBy(user.uid) : null,
     user ? `shops-of/${user.uid}` : 'no-user',
@@ -92,6 +99,17 @@ export function ShopHome() {
 
   const owned = ownedShops?.[0];
   if (owned) {
+    if (!welcomeDismissed && justCreated()) {
+      return (
+        <ShopWelcome
+          shopName={owned.name}
+          onContinue={() => {
+            forgetJustCreated();
+            setWelcomeDismissed(true);
+          }}
+        />
+      );
+    }
     return (
       <Outlet
         context={{ shopId: owned.id, shopName: owned.name, isOwner: true }}
