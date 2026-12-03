@@ -19,6 +19,19 @@ export type QueueCategory = (typeof QUEUE_CATEGORIES)[number];
 export type NoShowPenalty = 'back' | 'back3' | 'back5';
 
 /**
+ * Every queue setting beyond name and address — the two a queue genuinely
+ * cannot do without — defaults to something reasonable. Used both when
+ * auto-creating a shop's first queue (CreateShop.tsx) and as QueueForm's own
+ * defaults under "Advanced settings", so the two can never drift apart.
+ */
+export const QUEUE_DEFAULTS = {
+  category: 'other' as QueueCategory,
+  maxSize: 20,
+  avgServiceTimeSeconds: 300,
+  noShowPenalty: 'back' as NoShowPenalty,
+};
+
+/**
  * `unavailable` is set by the server when the shop's heartbeat drops. The queue
  * stays open and keeps serving from the shop device's cache, but takes no new
  * joiners. See CLAUDE.md invariant 4.

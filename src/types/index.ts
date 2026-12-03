@@ -6,7 +6,7 @@ export type {
   QueueSchedule,
   QueueStatus,
 } from './queue.js';
-export { QUEUE_CATEGORIES } from './queue.js';
+export { QUEUE_CATEGORIES, QUEUE_DEFAULTS } from './queue.js';
 export type {
   ContactLocale,
   NotificationPositionMilestone,

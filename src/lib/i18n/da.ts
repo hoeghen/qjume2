@@ -370,6 +370,8 @@ export const da: DeepPartial<typeof en> = {
       title: 'Opret din butik',
       subtitle: '"Butik" betyder enhver organisation, der driver en kø — en klinik, en kommunal instans, et værksted.',
       nameLabel: 'Navn',
+      addressLabel: 'Adresse',
+      addressHint: 'Bruges til din første kø — det er her kunder ser og søger efter dig. Du kan tilføje flere køer bagefter.',
       submit: 'Opret butik',
     },
 
@@ -413,6 +415,7 @@ export const da: DeepPartial<typeof en> = {
       nameOptionalHint: 'Valgfrit, så længe dette er din eneste kø — et navn betyder først noget, når der er en anden at skelne den fra.',
       addressLabel: 'Adresse',
       addressHint: 'En fast adresse, ikke din enheds placering — det er den, kunder ser og søger efter.',
+      advanced: 'Avancerede indstillinger',
       categoryLabel: 'Kategori',
       maxSizeLabel: 'Maksimal størrelse på køen',
       avgServiceLabel: 'Gennemsnitlig tid per kunde (minutter)',

@@ -11,6 +11,7 @@ import {
 } from '../../lib/functions.js';
 import {
   QUEUE_CATEGORIES,
+  QUEUE_DEFAULTS,
   type NoShowPenalty,
   type QueueCategory,
 } from '../../types/index.js';
@@ -149,57 +150,66 @@ export function QueueForm({
         />
         <p className="hint">{t('shop.queueForm.addressHint')}</p>
 
-        <label htmlFor="category">{t('shop.queueForm.categoryLabel')}</label>
-        <select id="category" name="category" defaultValue={q?.category ?? 'other'}>
-          {QUEUE_CATEGORIES.map((c) => (
-            <option key={c} value={c}>
-              {t(`categories.${c}`)}
-            </option>
-          ))}
-        </select>
+        <details className="advanced-settings">
+          <summary>{t('shop.queueForm.advanced')}</summary>
+          <div className="stack">
+            <label htmlFor="category">{t('shop.queueForm.categoryLabel')}</label>
+            <select
+              id="category"
+              name="category"
+              defaultValue={q?.category ?? QUEUE_DEFAULTS.category}
+            >
+              {QUEUE_CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {t(`categories.${c}`)}
+                </option>
+              ))}
+            </select>
 
-        <label htmlFor="maxSize">{t('shop.queueForm.maxSizeLabel')}</label>
-        <input
-          id="maxSize"
-          name="maxSize"
-          type="number"
-          min={1}
-          defaultValue={q?.maxSize ?? 20}
-          required
-        />
+            <label htmlFor="maxSize">{t('shop.queueForm.maxSizeLabel')}</label>
+            <input
+              id="maxSize"
+              name="maxSize"
+              type="number"
+              min={1}
+              defaultValue={q?.maxSize ?? QUEUE_DEFAULTS.maxSize}
+              required
+            />
 
-        <label htmlFor="avgServiceMinutes">{t('shop.queueForm.avgServiceLabel')}</label>
-        <input
-          id="avgServiceMinutes"
-          name="avgServiceMinutes"
-          type="number"
-          min={1}
-          defaultValue={(q?.avgServiceTimeSeconds ?? 300) / 60}
-          required
-        />
-        <p className="hint">{t('shop.queueForm.avgServiceHint')}</p>
+            <label htmlFor="avgServiceMinutes">{t('shop.queueForm.avgServiceLabel')}</label>
+            <input
+              id="avgServiceMinutes"
+              name="avgServiceMinutes"
+              type="number"
+              min={1}
+              defaultValue={(q?.avgServiceTimeSeconds ?? QUEUE_DEFAULTS.avgServiceTimeSeconds) / 60}
+              required
+            />
+            <p className="hint">{t('shop.queueForm.avgServiceHint')}</p>
 
-        <label htmlFor="noShowPenalty">{t('shop.queueForm.noShowLabel')}</label>
-        <select
-          id="noShowPenalty"
-          name="noShowPenalty"
-          defaultValue={q?.noShowPenalty ?? 'back'}
-        >
-          {PENALTIES.map((p) => (
-            <option key={p} value={p}>
-              {t(`shop.queueForm.penalty.${p}`)}
-            </option>
-          ))}
-        </select>
-        <p className="hint">{t('shop.queueForm.noShowHint')}</p>
+            <label htmlFor="noShowPenalty">{t('shop.queueForm.noShowLabel')}</label>
+            <select
+              id="noShowPenalty"
+              name="noShowPenalty"
+              defaultValue={q?.noShowPenalty ?? QUEUE_DEFAULTS.noShowPenalty}
+            >
+              {PENALTIES.map((p) => (
+                <option key={p} value={p}>
+                  {t(`shop.queueForm.penalty.${p}`)}
+                </option>
+              ))}
+            </select>
+            <p className="hint">{t('shop.queueForm.noShowHint')}</p>
 
-        <label htmlFor="description">{t('shop.queueForm.descriptionLabel')}</label>
-        <textarea
-          id="description"
-          name="description"
-          rows={2}
-          defaultValue={q?.description ?? ''}
-        />
+            <label htmlFor="description">{t('shop.queueForm.descriptionLabel')}</label>
+            <textarea
+              id="description"
+              name="description"
+              rows={2}
+              defaultValue={q?.description ?? ''}
+            />
+          </div>
+        </details>
 
         <div className="row">
           <button type="submit" disabled={busy}>
