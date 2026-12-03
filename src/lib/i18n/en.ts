@@ -374,7 +374,6 @@ export const en = {
       title: 'Set up your shop',
       subtitle: '“Shop” means any organisation running a queue — a clinic, a council office, a workshop.',
       nameLabel: 'Name',
-      exclusiveLabel: 'My queues are alternatives to each other — a customer should join only one',
       submit: 'Create shop',
     },
 
@@ -397,6 +396,7 @@ export const en = {
       back: '← Queues',
       owner: 'Owner: {email}',
       ownerOnly: 'Only the shop’s owner can change the shop settings.',
+      exclusiveLabel: 'One ticket per customer across all of this shop’s queues',
       staffTitle: 'Staff',
       staffHint: 'Staff can serve the queues. They cannot change settings or see the subscription.',
       noStaff: 'No staff yet.',

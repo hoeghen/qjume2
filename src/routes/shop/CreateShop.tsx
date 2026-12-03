@@ -8,7 +8,6 @@ import type { Shop } from '../../types/index.js';
 export function CreateShop({ ownerUid }: { ownerUid: string }) {
   const { t } = useT();
   const [name, setName] = useState('');
-  const [exclusive, setExclusive] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,7 +24,10 @@ export function CreateShop({ ownerUid }: { ownerUid: string }) {
           name: trimmed,
           ownerUid,
           plan: 'free',
-          exclusiveQueues: exclusive,
+          // Most shops never think about this; the one-ticket-per-customer
+          // default is right for the common case, and it's changeable later
+          // in shop settings for the shop that actually needs otherwise.
+          exclusiveQueues: true,
           suspended: false,
           stripeCustomerId: null,
           stripeSubscriptionId: null,
@@ -58,15 +60,6 @@ export function CreateShop({ ownerUid }: { ownerUid: string }) {
           onChange={(e) => setName(e.target.value)}
           required
         />
-
-        <label className="checkbox">
-          <input
-            type="checkbox"
-            checked={exclusive}
-            onChange={(e) => setExclusive(e.target.checked)}
-          />
-          <span>{t('shop.createShop.exclusiveLabel')}</span>
-        </label>
 
         <button type="submit" disabled={busy}>
           {t('shop.createShop.submit')}

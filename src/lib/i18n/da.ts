@@ -370,7 +370,6 @@ export const da: DeepPartial<typeof en> = {
       title: 'Opret din butik',
       subtitle: '"Butik" betyder enhver organisation, der driver en kø — en klinik, en kommunal instans, et værksted.',
       nameLabel: 'Navn',
-      exclusiveLabel: 'Mine køer er alternativer til hinanden — en kunde bør kun tilslutte sig én',
       submit: 'Opret butik',
     },
 
@@ -393,6 +392,7 @@ export const da: DeepPartial<typeof en> = {
       back: '← Køer',
       owner: 'Ejer: {email}',
       ownerOnly: 'Kun butikkens ejer kan ændre butiksindstillingerne.',
+      exclusiveLabel: 'Én billet per kunde på tværs af alle denne butiks køer',
       staffTitle: 'Personale',
       staffHint: 'Personale kan betjene køerne. De kan ikke ændre indstillinger eller se abonnementet.',
       noStaff: 'Intet personale endnu.',
