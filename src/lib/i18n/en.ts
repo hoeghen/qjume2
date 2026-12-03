@@ -357,6 +357,12 @@ export const en = {
       signIn: 'Already have a shop? Sign in',
     },
 
+    created: {
+      title: 'Welcome, {name}!',
+      body: 'Your shop is created. Next, create your first queue.',
+      continue: 'Get started',
+    },
+
     renameShop: {
       rename: 'Rename',
       label: 'Shop name',

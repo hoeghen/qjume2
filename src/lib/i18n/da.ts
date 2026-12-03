@@ -353,6 +353,12 @@ export const da: DeepPartial<typeof en> = {
       signIn: 'Har du allerede en butik? Log ind',
     },
 
+    created: {
+      title: 'Velkommen, {name}!',
+      body: 'Butikken er oprettet. Næste skridt er at oprette din første kø.',
+      continue: 'Kom i gang',
+    },
+
     renameShop: {
       rename: 'Omdøb',
       label: 'Butikkens navn',
