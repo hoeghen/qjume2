@@ -8,7 +8,6 @@ import type { Station } from '../../../src/types/index.js';
 
 export interface ReleaseStationRequest {
   shopId: string;
-  queueId: string;
   stationId: string;
   deviceId: string;
 }
@@ -26,18 +25,18 @@ export async function performReleaseStation(
   callerUid: string,
   input: ReleaseStationRequest,
 ): Promise<void> {
-  const { shopId, queueId, stationId, deviceId } = input;
-  if (!shopId || !queueId || !stationId || !deviceId) {
+  const { shopId, stationId, deviceId } = input;
+  if (!shopId || !stationId || !deviceId) {
     throw fail(
       'invalid-argument',
       'station-not-found',
-      'shopId, queueId, stationId and deviceId are required.',
+      'shopId, stationId and deviceId are required.',
     );
   }
 
   await requireServeAccess(firestore, shopId, callerUid);
 
-  const ref = firestore.doc(`shops/${shopId}/queues/${queueId}/stations/${stationId}`);
+  const ref = firestore.doc(`shops/${shopId}/stations/${stationId}`);
   await firestore.runTransaction(async (tx: Transaction) => {
     const station = (await tx.get(ref)).data() as Station | undefined;
     if (station?.activeDeviceId === deviceId) {

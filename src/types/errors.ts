@@ -8,10 +8,16 @@ export type QueueErrorReason =
   | 'shop-not-found'
   | 'ticket-not-found'
   | 'station-not-found'
-  /** A till that is serving or has a customer cannot be deleted. */
+  /**
+   * A till that is serving or has a customer cannot be deleted, and a till
+   * with a customer mid-ticket cannot be re-paired to a different queue
+   * (that would orphan the ticket) — finish the customer first.
+   */
   | 'station-in-use'
   /** Another device has the till open; deleting needs `force`. */
   | 'station-held'
+  /** Acted on a till whose live pairing has since moved to a different queue. */
+  | 'station-reassigned'
   | 'queue-not-accepting'
   | 'queue-full'
   | 'free-services-used-up'

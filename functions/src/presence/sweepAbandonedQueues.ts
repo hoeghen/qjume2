@@ -26,7 +26,9 @@ async function sweepCandidate(
 ): Promise<void> {
   try {
     await firestore.runTransaction(async (tx) => {
-      const stationsRef = snap.ref.collection('stations');
+      const stationsRef = snap.ref.parent.parent!
+        .collection('stations')
+        .where('queueId', '==', snap.id);
       const [queueSnap, stationsSnap] = await Promise.all([
         tx.get(snap.ref),
         tx.get(stationsRef),
@@ -43,9 +45,16 @@ async function sweepCandidate(
       for (const stationDoc of stationsSnap.docs) {
         const station = stationDoc.data() as Station;
         // Hours of silence: whatever device held a till is gone too, and a
-        // hold left behind would only make the till awkward to delete.
-        if (station.serving || station.activeDeviceId) {
-          tx.update(stationDoc.ref, { serving: false, activeDeviceId: null });
+        // hold left behind would only make the till awkward to delete. The
+        // till is fully freed (`queueId: null`), not just stopped — it
+        // becomes available for any queue again, not just the one it was
+        // last paired to.
+        if (station.serving || station.activeDeviceId || station.queueId) {
+          tx.update(stationDoc.ref, {
+            serving: false,
+            activeDeviceId: null,
+            queueId: null,
+          });
         }
       }
     });

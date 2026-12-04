@@ -1,9 +1,17 @@
 /**
- * A serving position within a queue ("Till 2"). Staff pick a station identity
+ * A serving position within a shop ("Till 2"). Staff pick a station identity
  * at the start of a shift. Several can serve one queue at once, on every plan.
  */
 export interface Station {
   label: string;
+  /**
+   * Which queue this till currently serves, decided fresh each time it's
+   * claimed — null when idle/unclaimed. The one field that makes the
+   * queue↔till pairing dynamic; everything else about "whose till is this
+   * right now" (serving, currentTicketId, activeStaffUid/activeDeviceId)
+   * only means anything together with this.
+   */
+  queueId: string | null;
   activeStaffUid: string | null;
   currentTicketId: string | null;
   /**

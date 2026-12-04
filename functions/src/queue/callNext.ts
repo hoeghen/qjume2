@@ -131,7 +131,8 @@ export async function performCallNext(
 
   const shopRef = firestore.doc(`shops/${shopId}`);
   const queueRef = firestore.doc(`shops/${shopId}/queues/${queueId}`);
-  const stationRef = queueRef.collection('stations').doc(stationId);
+  const stationsRef = shopRef.collection('stations');
+  const stationRef = stationsRef.doc(stationId);
   const ticketsRef = queueRef.collection('tickets');
   const waitingQuery = ticketsRef.where('state', '==', 'waiting');
 
@@ -181,6 +182,13 @@ export async function performCallNext(
       const station = stationSnap.data() as Station | undefined;
       if (!station) {
         throw fail('not-found', 'station-not-found', 'Station not found.');
+      }
+      if (station.queueId !== queueId) {
+        throw fail(
+          'failed-precondition',
+          'station-reassigned',
+          'This till is no longer paired with this queue.',
+        );
       }
 
       const currentSnap = station.currentTicketId
@@ -384,7 +392,7 @@ export async function performCallNext(
 
   // Everything below runs only once the transaction has committed. A
   // transaction body can be retried, and a retried send is a duplicate alert.
-  const stationDocs = (await stationRef.parent.get()).docs;
+  const stationDocs = (await stationsRef.where('queueId', '==', queueId).get()).docs;
   const stations = stationDocs.map((d) => d.data() as Station);
   // A till's label is shown whenever the queue has more than one at all; the
   // wait divides only by the tills serving now (`src/lib/queue/waitTime.ts`).

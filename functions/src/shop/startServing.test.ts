@@ -87,4 +87,17 @@ describe('startServing', () => {
       }),
     ).rejects.toThrow(/not serving this shop/i);
   });
+
+  it('rejects a till that was re-paired to a different queue since the client last read it', async () => {
+    const fx = await seedQueue();
+    const stationId = await seedStation(fx, 'Till 1', { queueId: 'some-other-queue' });
+
+    await expect(
+      performStartServing(testDb, OWNER_UID, {
+        shopId: fx.shopId,
+        queueId: fx.queueId,
+        stationId,
+      }),
+    ).rejects.toMatchObject({ details: { reason: 'station-reassigned' } });
+  });
 });

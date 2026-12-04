@@ -47,22 +47,29 @@ export async function performStartServing(
   await requireServeAccess(firestore, shopId, callerUid);
 
   const queueRef = firestore.doc(`shops/${shopId}/queues/${queueId}`);
-  const stationsRef = queueRef.collection('stations');
+  const stationsRef = firestore.doc(`shops/${shopId}`).collection('stations');
   const stationRef = stationsRef.doc(stationId);
 
   await firestore.runTransaction(async (tx: Transaction) => {
-    const [queueSnap, stationsSnap] = await Promise.all([
+    const [queueSnap, stationSnap, stationsSnap] = await Promise.all([
       tx.get(queueRef),
-      tx.get(stationsRef),
+      tx.get(stationRef),
+      tx.get(stationsRef.where('queueId', '==', queueId)),
     ]);
-    const stationSnap = stationsSnap.docs.find((d) => d.id === stationId);
 
     const queue = queueSnap.data() as Queue | undefined;
     if (!queue) throw fail('not-found', 'queue-not-found', 'Queue not found.');
 
-    const station = stationSnap?.data() as Station | undefined;
+    const station = stationSnap.data() as Station | undefined;
     if (!station) {
       throw fail('not-found', 'station-not-found', 'Station not found.');
+    }
+    if (station.queueId !== queueId) {
+      throw fail(
+        'failed-precondition',
+        'station-reassigned',
+        'This till is no longer paired with this queue.',
+      );
     }
 
     tx.update(stationRef, { serving: true });

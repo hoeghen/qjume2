@@ -40,21 +40,30 @@ import { SwitchStationDialog } from './components/SwitchStationDialog.js';
 
 const STATION_KEY = 'qjume:station';
 
-function rememberStation(queueId: string, stationId: string | null) {
+/** A till gone from under this device — deleted, or re-paired elsewhere. */
+function tillIsGone(e: unknown): boolean {
+  const reason = reasonOf(e);
+  return reason === 'station-not-found' || reason === 'station-reassigned';
+}
+
+// Keyed by shop as well as queue — `src/lib/auth.ts`'s `signOut` scans every
+// `${STATION_KEY}:` entry to best-effort release a held till, and needs the
+// shopId out of the key itself to call `releaseStation`.
+function rememberStation(shopId: string, queueId: string, stationId: string | null) {
   try {
     if (stationId) {
-      window.localStorage.setItem(`${STATION_KEY}:${queueId}`, stationId);
+      window.localStorage.setItem(`${STATION_KEY}:${shopId}:${queueId}`, stationId);
     } else {
-      window.localStorage.removeItem(`${STATION_KEY}:${queueId}`);
+      window.localStorage.removeItem(`${STATION_KEY}:${shopId}:${queueId}`);
     }
   } catch {
     // A reload will simply ask which position they are on.
   }
 }
 
-function recallStation(queueId: string): string | null {
+function recallStation(shopId: string, queueId: string): string | null {
   try {
-    return window.localStorage.getItem(`${STATION_KEY}:${queueId}`);
+    return window.localStorage.getItem(`${STATION_KEY}:${shopId}:${queueId}`);
   } catch {
     return null;
   }
@@ -72,7 +81,7 @@ export function ServingScreen({
   const { queueId = '' } = useParams();
   const [station, setStation] = useState<{ id: string; label: string } | null>(
     () => {
-      const id = recallStation(queueId);
+      const id = recallStation(shopId, queueId);
       return id ? { id, label: '' } : null;
     },
   );
@@ -130,12 +139,12 @@ export function ServingScreen({
   // deleted from another device. Clears the start guard so whichever till is
   // picked next starts serving, the same as a deliberate switch.
   const tillGone = useCallback(() => {
-    rememberStation(queueId, null);
+    rememberStation(shopId, queueId, null);
     startAttempted.current = false;
     setError(null);
     setPickerNotice(t('shop.serving.tillDeleted'));
     setStation(null);
-  }, [queueId, t]);
+  }, [shopId, queueId, t]);
 
   // A till counts as gone once it has been missing from the live list after
   // being in it — or, for one remembered from before this page loaded, after
@@ -175,7 +184,7 @@ export function ServingScreen({
     claimed.current = station.id;
     void claimStation({ shopId, queueId, stationId: station.id, deviceId: me }).catch(
       (e) => {
-        if (reasonOf(e) === 'station-not-found') tillGone();
+        if (tillIsGone(e)) tillGone();
       },
     );
   }, [station, listed, holder, me, shopId, queueId, tillGone]);
@@ -183,11 +192,11 @@ export function ServingScreen({
 
   const onPick = useCallback(
     (id: string, label: string) => {
-      rememberStation(queueId, id);
+      rememberStation(shopId, queueId, id);
       setPickerNotice(null);
       setStation({ id, label });
     },
-    [queueId],
+    [shopId, queueId],
   );
 
   // Arriving here with a station already picked is the "serving" signal
@@ -206,7 +215,7 @@ export function ServingScreen({
     setAutoStarting(true);
     void startServing({ shopId, queueId, stationId: station.id })
       .catch((e) => {
-        if (reasonOf(e) === 'station-not-found') {
+        if (tillIsGone(e)) {
           tillGone();
           return;
         }
@@ -267,7 +276,7 @@ export function ServingScreen({
           ...(outcome === 'noShow' ? { outcome } : {}),
         });
       } catch (e) {
-        if (reasonOf(e) === 'station-not-found') tillGone();
+        if (tillIsGone(e)) tillGone();
         else setError(messageOf(e));
       } finally {
         setBusy(false);
@@ -326,7 +335,7 @@ export function ServingScreen({
     try {
       await startServing({ shopId, queueId, stationId: station.id });
     } catch (e) {
-      if (reasonOf(e) === 'station-not-found') tillGone();
+      if (tillIsGone(e)) tillGone();
       else setError(messageOf(e));
     } finally {
       setServingBusy(false);
@@ -355,7 +364,7 @@ export function ServingScreen({
       await stopServing({ shopId, queueId, stationId: station.id }).catch(() => {});
     }
     // Let go of the till, so deleting it needs no "delete anyway?".
-    await releaseStation({ shopId, queueId, stationId: station.id, deviceId: me }).catch(
+    await releaseStation({ shopId, stationId: station.id, deviceId: me }).catch(
       () => {},
     );
     claimed.current = null;
@@ -363,7 +372,7 @@ export function ServingScreen({
     setServingBusy(false);
     setConfirmSwitch(false);
     startAttempted.current = false;
-    rememberStation(queueId, null);
+    rememberStation(shopId, queueId, null);
     setChoosingAgain(true);
     setStation(null);
   }
