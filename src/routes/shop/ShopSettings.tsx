@@ -1,11 +1,19 @@
 import { useState, type FormEvent } from 'react';
 import { useCollection, useDoc } from '../../lib/hooks/useFirestore.js';
-import { staffOf } from '../../lib/firestore/queries.js';
+import { allStationsOf, staffOf } from '../../lib/firestore/queries.js';
 import { shopDoc, shopOwnerDoc } from '../../lib/firestore/paths.js';
 import { setExclusiveQueues } from '../../lib/firestore/writes.js';
-import { addStaff, messageOf, removeStaff } from '../../lib/functions.js';
+import {
+  addStaff,
+  addStation,
+  deleteStation,
+  messageOf,
+  removeStaff,
+} from '../../lib/functions.js';
+import { deviceId } from '../../lib/device.js';
 import { LocalizedLink } from '../../lib/i18n/LocalizedLink.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
+import { tillLabel } from '../../lib/tills.js';
 import { RenameShop } from './components/RenameShop.js';
 import { DeleteShopDialog } from './components/DeleteShopDialog.js';
 import { useShopContext } from './ShopHome.js';
@@ -16,12 +24,16 @@ import { useShopContext } from './ShopHome.js';
  * look like a payment question; queue settings stay with each queue.
  */
 export function ShopSettings() {
-  const { t } = useT();
+  const { t, locale } = useT();
   const { shopId, shopName, isOwner } = useShopContext();
   const shop = useDoc(isOwner ? shopDoc(shopId) : null);
   const { data: staff } = useCollection(
     isOwner ? staffOf(shopId) : null,
     `${shopId}/staff`,
+  );
+  const { data: tills } = useCollection(
+    isOwner ? allStationsOf(shopId) : null,
+    `${shopId}/all-stations`,
   );
   const owner = useDoc(isOwner ? shopOwnerDoc(shopId) : null);
   const [name, setName] = useState('');
@@ -32,6 +44,9 @@ export function ShopSettings() {
   const [showDelete, setShowDelete] = useState(false);
   const [exclusiveBusy, setExclusiveBusy] = useState(false);
   const [exclusiveError, setExclusiveError] = useState<string | null>(null);
+  const [tillBusy, setTillBusy] = useState(false);
+  const [tillError, setTillError] = useState<string | null>(null);
+  const [confirmDeleteTill, setConfirmDeleteTill] = useState<string | null>(null);
 
   if (!isOwner) {
     return (
@@ -70,6 +85,23 @@ export function ShopSettings() {
     void setExclusiveQueues(shopId, checked)
       .catch((e: unknown) => setExclusiveError(messageOf(e)))
       .finally(() => setExclusiveBusy(false));
+  }
+
+  function addTill() {
+    setTillBusy(true);
+    setTillError(null);
+    void addStation({ shopId })
+      .catch((e: unknown) => setTillError(messageOf(e)))
+      .finally(() => setTillBusy(false));
+  }
+
+  function removeTill(stationId: string, force: boolean) {
+    setTillBusy(true);
+    setTillError(null);
+    void deleteStation({ shopId, stationId, deviceId: deviceId(), force })
+      .then(() => setConfirmDeleteTill(null))
+      .catch((e: unknown) => setTillError(messageOf(e)))
+      .finally(() => setTillBusy(false));
   }
 
   return (
@@ -185,6 +217,100 @@ export function ShopSettings() {
           </p>
         )}
       </section>
+
+      <details className="advanced-settings">
+        <summary>{t('shop.queueForm.advanced')}</summary>
+        <div className="stack">
+          <LocalizedLink className="button secondary" to="/shop/q/new">
+            {t('shop.queueList.newQueue')}
+          </LocalizedLink>
+
+          <h3>{t('shop.settings.tillsTitle')}</h3>
+          {tills && tills.length === 0 && (
+            <p className="muted">{t('shop.queueList.noTills')}</p>
+          )}
+          <ul className="queue-list">
+            {tills?.map((s) => {
+              const name = tillLabel(s.label, locale);
+              const deletable = !s.serving && !s.currentTicketId;
+              const heldElsewhere =
+                Boolean(s.activeDeviceId) && s.activeDeviceId !== deviceId();
+              if (confirmDeleteTill === s.id) {
+                return (
+                  <li key={s.id} className="till-row till-confirm">
+                    <span>
+                      {t(
+                        heldElsewhere
+                          ? 'shop.stationPicker.confirmDeleteHeld'
+                          : 'shop.stationPicker.confirmDelete',
+                        { name },
+                      )}
+                    </span>
+                    <button
+                      type="button"
+                      className="danger"
+                      disabled={tillBusy}
+                      onClick={() => removeTill(s.id, heldElsewhere)}
+                    >
+                      {t(
+                        heldElsewhere
+                          ? 'shop.stationPicker.deleteAnyway'
+                          : 'shop.stationPicker.delete',
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary"
+                      disabled={tillBusy}
+                      onClick={() => setConfirmDeleteTill(null)}
+                    >
+                      {t('common.cancel')}
+                    </button>
+                  </li>
+                );
+              }
+              return (
+                <li key={s.id} className="till-row">
+                  <div>
+                    <strong>{name}</strong>
+                    <span className="badge">
+                      {t(
+                        s.queueId
+                          ? 'shop.settings.tillAssigned'
+                          : 'shop.settings.tillUnassigned',
+                      )}
+                    </span>
+                  </div>
+                  {deletable && (
+                    <button
+                      type="button"
+                      className="link danger"
+                      disabled={tillBusy}
+                      aria-label={t('shop.stationPicker.deleteNamed', { name })}
+                      onClick={() => setConfirmDeleteTill(s.id)}
+                    >
+                      {t('shop.stationPicker.delete')}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <button
+            type="button"
+            className="secondary"
+            disabled={tillBusy}
+            onClick={addTill}
+          >
+            {t('shop.settings.addTill')}
+          </button>
+          {tillError && (
+            <p className="error" role="alert">
+              {tillError}
+            </p>
+          )}
+        </div>
+      </details>
 
       <div className="danger-zone">
         <button type="button" className="link danger" onClick={() => setShowDelete(true)}>

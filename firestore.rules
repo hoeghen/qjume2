@@ -101,6 +101,17 @@ service cloud.firestore {
         allow write: if false;
       }
 
+      // Shop-wide tills: the same till is paired with different queues over
+      // time, so it lives here rather than nested under one queue. Publicly
+      // readable so the in-shop monitor can display the current pairings
+      // without signing in. Writes are server-only: the free tier allows one
+      // server at a time, enforced in `claimStation`, and `currentTicketId`
+      // and `queueId` are queue state that only the Cloud Functions may set.
+      match /stations/{stationId} {
+        allow read: if true;
+        allow write: if false;
+      }
+
       match /queues/{queueId} {
         allow read: if true;
         // Creation is server-only: the free-tier "one active queue" limit is
@@ -143,15 +154,6 @@ service cloud.firestore {
                  ));
             allow write: if false;
           }
-        }
-
-        // Publicly readable so the in-shop monitor can display the current
-        // pairings without signing in. Writes are server-only: the free tier
-        // allows one server at a time, enforced in `claimStation`, and
-        // `currentTicketId` is queue state that only `callNext` may set.
-        match /stations/{stationId} {
-          allow read: if true;
-          allow write: if false;
         }
       }
     }

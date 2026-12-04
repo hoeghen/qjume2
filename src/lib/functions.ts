@@ -181,14 +181,19 @@ export const claimStation = callable<
 >('claimStation');
 
 export const deleteStation = callable<
-  { shopId: string; queueId: string; stationId: string; deviceId?: string; force?: boolean },
+  { shopId: string; stationId: string; deviceId?: string; force?: boolean },
   void
 >('deleteStation');
 
 export const releaseStation = callable<
-  { shopId: string; queueId: string; stationId: string; deviceId: string },
+  { shopId: string; stationId: string; deviceId: string },
   void
 >('releaseStation');
+
+export const addStation = callable<
+  { shopId: string; label?: string },
+  { stationId: string; label: string }
+>('addStation');
 
 export const startServing = callable<
   { shopId: string; queueId: string; stationId: string },

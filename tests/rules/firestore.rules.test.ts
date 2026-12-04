@@ -25,7 +25,7 @@ const OTHER = 'other-uid';
 const SHOP = 'shops/shop1';
 const QUEUE = 'shops/shop1/queues/queue1';
 const TICKET = 'shops/shop1/queues/queue1/tickets/ticket1';
-const STATION = 'shops/shop1/queues/queue1/stations/till1';
+const STATION = 'shops/shop1/stations/till1';
 const CONTACT = 'shops/shop1/queues/queue1/tickets/ticket1/private/contact';
 const STAFF = 'shops/shop1/staff/staff-uid';
 
@@ -248,7 +248,7 @@ describe('free-tier limits cannot be bypassed by direct writes', () => {
   it('refuses an owner opening a station directly', async () => {
     const db = env.authenticatedContext(OWNER).firestore();
     await assertFails(
-      setDoc(doc(db, 'shops/shop1/queues/queue1/stations/till2'), {
+      setDoc(doc(db, 'shops/shop1/stations/till2'), {
         label: 'Till 2',
         activeStaffUid: OWNER,
         currentTicketId: null,

@@ -26,6 +26,9 @@ describe('sweepAbandonedQueues', () => {
     expect((await getStation(fx, stationId)).serving).toBe(false);
     expect((await getQueue(fx)).servingStations).toBe(0);
     expect((await getStation(fx, stationId)).activeDeviceId).toBeNull();
+    // Fully freed, not just stopped: available for any queue again, not just
+    // the one it was last paired to.
+    expect((await getStation(fx, stationId)).queueId).toBeNull();
   });
 
   it('leaves a recently active queue alone', async () => {

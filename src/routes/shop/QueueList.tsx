@@ -95,13 +95,6 @@ export function QueueList({
           </li>
         ))}
       </ul>
-
-      {isOwner && (
-        <LocalizedLink className="button" to="/shop/q/new">
-          {t('shop.queueList.newQueue')}
-        </LocalizedLink>
-      )}
-
     </main>
   );
 }

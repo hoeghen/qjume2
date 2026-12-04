@@ -1,10 +1,16 @@
 import { useEffect, useState } from 'react';
-import { useCollection } from '../../../lib/hooks/useFirestore.js';
-import { stationsOf } from '../../../lib/firestore/queries.js';
-import { claimStation, deleteStation, messageOf } from '../../../lib/functions.js';
+import { useCollection, type WithId } from '../../../lib/hooks/useFirestore.js';
+import { allStationsOf } from '../../../lib/firestore/queries.js';
+import {
+  callNext,
+  claimStation,
+  deleteStation,
+  messageOf,
+} from '../../../lib/functions.js';
 import { deviceId } from '../../../lib/device.js';
 import { useT } from '../../../lib/i18n/LanguageContext.js';
 import { tillLabel } from '../../../lib/tills.js';
+import type { Station } from '../../../types/index.js';
 
 interface Props {
   shopId: string;
@@ -34,22 +40,32 @@ export function StationPicker({
 }: Props) {
   const { t, locale } = useT();
   const { data: stations } = useCollection(
-    stationsOf(shopId, queueId),
-    `${shopId}/${queueId}/stations`,
+    allStationsOf(shopId),
+    `${shopId}/stations`,
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [confirmTakeover, setConfirmTakeover] = useState<string | null>(null);
+
+  // Paired to a different queue, with a customer there right now: claiming
+  // it here would orphan that customer, so it needs the takeover
+  // confirmation instead of a plain claim. Idle or between customers on the
+  // other queue, it claims directly — the server reassigns it in one step.
+  const busyElsewhereWithCustomer = (s: Station & WithId) =>
+    s.queueId !== queueId && s.currentTicketId != null;
 
   // Exactly one already open: take it rather than making staff choose from a
   // list of one. `busy` guards against re-firing while a claim is in flight.
+  // Never auto-triggers a takeover — that always asks first.
   useEffect(() => {
     if (!autoPick || stationId || !stations || busy) return;
     if (stations.length === 1) {
       const only = stations[0];
-      if (only) onPick(only.id, only.label);
+      if (only && !busyElsewhereWithCustomer(only)) onPick(only.id, only.label);
     }
-  }, [autoPick, stationId, stations, busy, onPick]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoPick, stationId, stations, busy, onPick, queueId]);
 
   if (stationId) return null;
 
@@ -71,11 +87,38 @@ export function StationPicker({
     }
   }
 
+  async function takeover(s: Station & WithId) {
+    setBusy(true);
+    setError(null);
+    try {
+      if (s.queueId) {
+        await callNext({
+          shopId,
+          queueId: s.queueId,
+          stationId: s.id,
+          finishOnly: true,
+        });
+      }
+      const result = await claimStation({
+        shopId,
+        queueId,
+        stationId: s.id,
+        deviceId: deviceId(),
+      });
+      setConfirmTakeover(null);
+      onPick(result.stationId, result.label);
+    } catch (e) {
+      setError(messageOf(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function remove(id: string, force: boolean) {
     setBusy(true);
     setError(null);
     try {
-      await deleteStation({ shopId, queueId, stationId: id, deviceId: deviceId(), force });
+      await deleteStation({ shopId, stationId: id, deviceId: deviceId(), force });
       setConfirmDelete(null);
     } catch (e) {
       setError(messageOf(e));
@@ -102,6 +145,29 @@ export function StationPicker({
           // its hold, and a till must never get stuck — but only once someone
           // has read that it is, since that device then loses its till.
           const heldElsewhere = Boolean(s.activeDeviceId) && s.activeDeviceId !== deviceId();
+          if (confirmTakeover === s.id) {
+            return (
+              <div key={s.id} className="till-row till-confirm" role="group">
+                <span>{t('shop.stationPicker.confirmTakeover', { name })}</span>
+                <button
+                  type="button"
+                  className="danger"
+                  disabled={busy}
+                  onClick={() => void takeover(s)}
+                >
+                  {t('shop.stationPicker.takeover')}
+                </button>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={busy}
+                  onClick={() => setConfirmTakeover(null)}
+                >
+                  {t('common.cancel')}
+                </button>
+              </div>
+            );
+          }
           if (confirmDelete === s.id) {
             return (
               <div key={s.id} className="till-row till-confirm" role="group">
@@ -129,7 +195,13 @@ export function StationPicker({
           }
           return (
             <div key={s.id} className="till-row">
-              <button type="button" disabled={busy} onClick={() => void claim(s.id)}>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  busyElsewhereWithCustomer(s) ? setConfirmTakeover(s.id) : void claim(s.id)
+                }
+              >
                 {name}
               </button>
               {deletable && (

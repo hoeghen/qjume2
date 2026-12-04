@@ -195,6 +195,20 @@ describe('callNext', () => {
     ).rejects.toThrow(/not serving this shop/i);
   });
 
+  it('rejects a till that was re-paired to a different queue since the client last read it', async () => {
+    const fx = await seedQueue();
+    await join(fx, 1);
+    const station = await seedStation(fx, 'Till 1', { queueId: 'some-other-queue' });
+
+    await expect(
+      performCallNext(testDb, OWNER_UID, {
+        shopId: fx.shopId,
+        queueId: fx.queueId,
+        stationId: station,
+      }),
+    ).rejects.toMatchObject({ details: { reason: 'station-reassigned' } });
+  });
+
   // ---------------------------------------------------------------------
   // Phase 1's headline requirement: two staff tapping Next at the same
   // instant must get two different customers. See CLAUDE.md invariant 2.

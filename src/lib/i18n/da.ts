@@ -406,6 +406,10 @@ export const da: DeepPartial<typeof en> = {
       remove: 'Fjern',
       removeNamed: 'Fjern {name}',
       confirmRemove: 'Fjern {name}?',
+      tillsTitle: 'Kasser',
+      tillAssigned: 'Tilknyttet en kø',
+      tillUnassigned: 'Ledig',
+      addTill: 'Tilføj kasse',
     },
 
     queueForm: {
@@ -491,7 +495,7 @@ export const da: DeepPartial<typeof en> = {
       close: 'Luk',
       showQr: 'Vis QR',
       changeStation: 'Skift kasse',
-      tillDeleted: 'Kassen blev slettet fra en anden enhed — vælg en kasse.',
+      tillDeleted: 'Kassen er ikke længere tilgængelig her — vælg en kasse.',
     },
 
     switchStation: {
@@ -510,6 +514,9 @@ export const da: DeepPartial<typeof en> = {
       confirmDelete: 'Slet {name}?',
       confirmDeleteHeld: '{name} er åben på en anden enhed. Slet alligevel?',
       deleteAnyway: 'Slet alligevel',
+      confirmTakeover:
+        '{name} er i gang med en anden kø lige nu — færdiggør den kunde og tag over?',
+      takeover: 'Tag over',
     },
 
     walkIn: {

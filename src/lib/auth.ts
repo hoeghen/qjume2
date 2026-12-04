@@ -13,6 +13,8 @@ import {
 import { auth } from './firebase.js';
 import { track } from './activity.js';
 import { detectLocaleFromPath, withLocale } from './i18n/locale.js';
+import { deviceId } from './device.js';
+import { releaseStation, stopServing } from './functions.js';
 
 const EMAIL_KEY = 'qjume:pending-email';
 
@@ -101,8 +103,52 @@ export async function isPlatformAdmin(user: User | null): Promise<boolean> {
   return token.claims['platformAdmin'] === true;
 }
 
-export function signOut(): Promise<void> {
-  return track(fbSignOut(auth));
+/**
+ * Same key `ServingScreen.tsx` stores the till it's holding under
+ * (`qjume:station:{shopId}:{queueId}` → stationId) — read here, not
+ * imported, to avoid a route module depending on this lib.
+ */
+const STATION_KEY_PREFIX = 'qjume:station:';
+
+/**
+ * Best-effort: let go of whatever till this device holds before signing
+ * out, so it's immediately free for someone else rather than waiting on the
+ * 4-hour abandoned-queue sweep. Scans every remembered shop/queue this
+ * device has served, since a device can hold stale entries for more than
+ * one if it switched away without a clean "Change station". Never blocks
+ * sign-out: a failed release here is exactly what the sweep exists to catch.
+ */
+async function releaseHeldTills(): Promise<void> {
+  let keys: string[];
+  try {
+    keys = Object.keys(window.localStorage).filter((k) =>
+      k.startsWith(STATION_KEY_PREFIX),
+    );
+  } catch {
+    return;
+  }
+
+  const me = deviceId();
+  await Promise.all(
+    keys.map(async (key) => {
+      const stationId = window.localStorage.getItem(key);
+      if (!stationId) return;
+      const [shopId, queueId] = key.slice(STATION_KEY_PREFIX.length).split(':');
+      if (!shopId || !queueId) return;
+      await stopServing({ shopId, queueId, stationId }).catch(() => {});
+      await releaseStation({ shopId, stationId, deviceId: me }).catch(() => {});
+      try {
+        window.localStorage.removeItem(key);
+      } catch {
+        // Not fatal: the till itself is released either way.
+      }
+    }),
+  );
+}
+
+export async function signOut(): Promise<void> {
+  await releaseHeldTills();
+  await track(fbSignOut(auth));
 }
 
 export function watchAuth(fn: (user: User | null) => void): () => void {

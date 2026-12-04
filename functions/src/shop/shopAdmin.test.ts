@@ -15,6 +15,7 @@ import {
   OWNER_UID,
   clearFirestore,
   getQueue,
+  makeQueue,
   makeShop,
   seedQueue,
   seedStation,
@@ -139,8 +140,14 @@ describe('createQueue', () => {
 });
 
 const ids = (fx: Fixture) => ({ shopId: fx.shopId, queueId: fx.queueId });
-const stationPath = (fx: Fixture, id: string) =>
-  `shops/${fx.shopId}/queues/${fx.queueId}/stations/${id}`;
+const stationPath = (fx: Fixture, id: string) => `shops/${fx.shopId}/stations/${id}`;
+
+/** A second queue in the same shop, for cross-queue till reassignment tests. */
+async function seedSecondQueue(fx: Fixture, overrides: Partial<Queue> = {}): Promise<string> {
+  const ref = testDb.doc(`shops/${fx.shopId}`).collection('queues').doc();
+  await ref.set(makeQueue(overrides));
+  return ref.id;
+}
 
 describe('deleteStation', () => {
   it('deletes a till nobody is using', async () => {
@@ -289,6 +296,83 @@ describe('claimStation', () => {
         queueId: fx.queueId,
       }),
     ).resolves.toHaveProperty('stationId');
+  });
+
+  it('reassigns an idle till to a different queue', async () => {
+    const fx = await seedQueue();
+    const otherQueueId = await seedSecondQueue(fx);
+    const stationId = await seedStation(fx, 'Till 1', { queueId: otherQueueId });
+
+    await performClaimStation(testDb, OWNER_UID, {
+      shopId: fx.shopId,
+      queueId: fx.queueId,
+      stationId,
+    });
+
+    const station = (await testDb.doc(stationPath(fx, stationId)).get()).data();
+    expect(station?.['queueId']).toBe(fx.queueId);
+  });
+
+  it('reassigns a till that is serving but between customers, and decrements the old queue', async () => {
+    const fx = await seedQueue();
+    const otherQueueId = await seedSecondQueue(fx, { servingStations: 1 });
+    const stationId = await seedStation(fx, 'Till 1', {
+      queueId: otherQueueId,
+      serving: true,
+      currentTicketId: null,
+    });
+
+    await performClaimStation(testDb, OWNER_UID, {
+      shopId: fx.shopId,
+      queueId: fx.queueId,
+      stationId,
+    });
+
+    const station = (await testDb.doc(stationPath(fx, stationId)).get()).data();
+    expect(station?.['queueId']).toBe(fx.queueId);
+    expect(station?.['serving']).toBe(false);
+    const otherQueue = (await testDb.doc(`shops/${fx.shopId}/queues/${otherQueueId}`).get()).data();
+    expect(otherQueue?.['servingStations']).toBe(0);
+  });
+
+  it('refuses to reassign a till that is mid-ticket on a different queue', async () => {
+    const fx = await seedQueue();
+    const otherQueueId = await seedSecondQueue(fx);
+    const stationId = await seedStation(fx, 'Till 1', {
+      queueId: otherQueueId,
+      currentTicketId: 'some-ticket',
+    });
+
+    await expect(
+      performClaimStation(testDb, OWNER_UID, {
+        shopId: fx.shopId,
+        queueId: fx.queueId,
+        stationId,
+      }),
+    ).rejects.toMatchObject({ details: { reason: 'station-in-use' } });
+
+    const station = (await testDb.doc(stationPath(fx, stationId)).get()).data();
+    expect(station?.['queueId']).toBe(otherQueueId);
+  });
+
+  it('still lets a till reassert its own queue while serving and mid-ticket', async () => {
+    const fx = await seedQueue();
+    const stationId = await seedStation(fx, 'Till 1', {
+      serving: true,
+      currentTicketId: 'some-ticket',
+    });
+
+    await expect(
+      performClaimStation(testDb, OWNER_UID, {
+        shopId: fx.shopId,
+        queueId: fx.queueId,
+        stationId,
+      }),
+    ).resolves.toMatchObject({ stationId });
+
+    const station = (await testDb.doc(stationPath(fx, stationId)).get()).data();
+    expect(station?.['serving']).toBe(true);
+    expect(station?.['currentTicketId']).toBe('some-ticket');
   });
 });
 
@@ -657,6 +741,24 @@ describe('deleteQueue', () => {
       .collection(`shops/${fx.shopId}/queues/${fx.queueId}/tickets`)
       .get();
     expect(tickets.empty).toBe(true);
+  });
+
+  it('unpairs, rather than deletes, a till paired to the deleted queue', async () => {
+    const fx = await seedQueue();
+    const stationId = await seedStation(fx, 'Till 1', {
+      serving: true,
+      currentTicketId: 'some-ticket',
+    });
+
+    await performDeleteQueue(testDb, OWNER_UID, fx);
+
+    const station = await testDb.doc(`shops/${fx.shopId}/stations/${stationId}`).get();
+    expect(station.exists).toBe(true);
+    expect(station.data()).toMatchObject({
+      queueId: null,
+      serving: false,
+      currentTicketId: null,
+    });
   });
 
   it('rejects a non-owner', async () => {

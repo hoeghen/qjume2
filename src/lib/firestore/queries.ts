@@ -31,8 +31,14 @@ export function queuesOf(shopId: string): Query<Queue> {
   return queues(shopId);
 }
 
+/** Tills currently paired with this queue. */
 export function stationsOf(shopId: string, queueId: string) {
-  return stations(shopId, queueId);
+  return query(stations(shopId), where('queueId', '==', queueId));
+}
+
+/** Every till in the shop, regardless of which queue it's paired to now. */
+export function allStationsOf(shopId: string) {
+  return stations(shopId);
 }
 
 /** Waiting tickets in serving order. */

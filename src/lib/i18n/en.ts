@@ -410,6 +410,10 @@ export const en = {
       remove: 'Remove',
       removeNamed: 'Remove {name}',
       confirmRemove: 'Remove {name}?',
+      tillsTitle: 'Tills',
+      tillAssigned: 'Paired with a queue',
+      tillUnassigned: 'Unassigned',
+      addTill: 'Add a till',
     },
 
     queueForm: {
@@ -495,7 +499,7 @@ export const en = {
       close: 'Close',
       showQr: 'Show QR',
       changeStation: 'Change till',
-      tillDeleted: 'This till was deleted on another device — pick a till.',
+      tillDeleted: 'This till is no longer available here — pick a till.',
     },
 
     switchStation: {
@@ -514,6 +518,9 @@ export const en = {
       confirmDelete: 'Delete {name}?',
       confirmDeleteHeld: '{name} is open on another device. Delete anyway?',
       deleteAnyway: 'Delete anyway',
+      confirmTakeover:
+        '{name} is busy with another queue right now — finish that customer and take over?',
+      takeover: 'Take over',
     },
 
     walkIn: {

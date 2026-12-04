@@ -8,7 +8,6 @@ import type { Station } from '../../../src/types/index.js';
 
 export interface DeleteStationRequest {
   shopId: string;
-  queueId: string;
   stationId: string;
   /** The deleting device; a till it holds itself is not "held elsewhere". */
   deviceId?: string;
@@ -40,18 +39,18 @@ export async function performDeleteStation(
   callerUid: string,
   input: DeleteStationRequest,
 ): Promise<void> {
-  const { shopId, queueId, stationId } = input;
-  if (!shopId || !queueId || !stationId) {
+  const { shopId, stationId } = input;
+  if (!shopId || !stationId) {
     throw fail(
       'invalid-argument',
       'station-not-found',
-      'shopId, queueId and stationId are required.',
+      'shopId and stationId are required.',
     );
   }
 
   await requireServeAccess(firestore, shopId, callerUid);
 
-  const ref = firestore.doc(`shops/${shopId}/queues/${queueId}/stations/${stationId}`);
+  const ref = firestore.doc(`shops/${shopId}/stations/${stationId}`);
   await firestore.runTransaction(async (tx: Transaction) => {
     const station = (await tx.get(ref)).data() as Station | undefined;
     if (!station) throw fail('not-found', 'station-not-found', 'Till not found.');

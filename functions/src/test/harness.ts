@@ -68,6 +68,7 @@ export function makeQueue(overrides: Partial<Queue> = {}): Queue {
 export function makeStation(overrides: Partial<Station> = {}): Station {
   return {
     label: 'Till 1',
+    queueId: null,
     activeStaffUid: OWNER_UID,
     currentTicketId: null,
     serving: false,
@@ -75,13 +76,12 @@ export function makeStation(overrides: Partial<Station> = {}): Station {
   };
 }
 
+/** Stations are shop-level now; `fx.queueId` is only this fixture's own queue. */
 export async function getStation(
   fx: Fixture,
   stationId: string,
 ): Promise<Station> {
-  const snap = await testDb
-    .doc(`shops/${fx.shopId}/queues/${fx.queueId}/stations/${stationId}`)
-    .get();
+  const snap = await testDb.doc(`shops/${fx.shopId}/stations/${stationId}`).get();
   return snap.data() as Station;
 }
 
@@ -101,16 +101,14 @@ export async function seedQueue(
   return { shopId: shopRef.id, queueId: queueRef.id };
 }
 
+/** Defaults the till to this fixture's own queue; pass `queueId` to override. */
 export async function seedStation(
   fx: Fixture,
   label: string,
   overrides: Partial<Station> = {},
 ): Promise<string> {
-  const ref = testDb
-    .doc(`shops/${fx.shopId}/queues/${fx.queueId}`)
-    .collection('stations')
-    .doc();
-  await ref.set(makeStation({ label, ...overrides }));
+  const ref = testDb.doc(`shops/${fx.shopId}`).collection('stations').doc();
+  await ref.set(makeStation({ label, queueId: fx.queueId, ...overrides }));
   return ref.id;
 }
 

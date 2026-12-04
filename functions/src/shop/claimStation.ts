@@ -1,5 +1,5 @@
 import { onCall, type CallableRequest } from 'firebase-functions/v2/https';
-import { type Firestore, type Transaction } from 'firebase-admin/firestore';
+import { FieldValue, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { db } from '../lib/admin.js';
 import { fail } from '../lib/errors.js';
 import { requireCaller } from '../lib/auth.js';
@@ -46,9 +46,7 @@ export async function performClaimStation(
   }
 
   const shopRef = firestore.doc(`shops/${shopId}`);
-  const stationsRef = firestore
-    .doc(`shops/${shopId}/queues/${queueId}`)
-    .collection('stations');
+  const stationsRef = shopRef.collection('stations');
 
   await requireServeAccess(firestore, shopId, callerUid);
 
@@ -60,9 +58,9 @@ export async function performClaimStation(
     const existing = await tx.get(stationsRef);
     const deviceId = input.deviceId || null;
 
-    // One device stands at one till per queue: taking a till lets go of any
-    // other this device was holding here, so a switch never leaves a stale
-    // hold that would block deleting the till it left.
+    // One device stands at one till, shop-wide: taking a till lets go of any
+    // other this device was holding, so a switch never leaves a stale hold
+    // that would block deleting the till it left.
     const letGoOfOthers = (keep: string) => {
       if (!deviceId) return;
       for (const doc of existing.docs) {
@@ -78,8 +76,37 @@ export async function performClaimStation(
       if (!snap || !station) {
         throw fail('not-found', 'station-not-found', 'Station not found.');
       }
+
+      const update: Record<string, unknown> = {
+        activeStaffUid: callerUid,
+        activeDeviceId: deviceId,
+        queueId,
+      };
+
+      if (station.queueId !== queueId) {
+        // Re-pairing to a different queue. A till still mid-ticket there
+        // cannot be reassigned without orphaning that customer — the client
+        // must clear it first via `callNext({ finishOnly: true })` against
+        // the till's *current* queue, then retry this claim.
+        if (station.currentTicketId != null) {
+          throw fail(
+            'failed-precondition',
+            'station-in-use',
+            'This till is busy with another queue. Finish its customer first.',
+          );
+        }
+        // Idle or between customers: reassign immediately. The till leaves
+        // its old queue's serving count — the new queue starts it explicitly
+        // via `startServing`, same as every other switch.
+        if (station.serving && station.queueId) {
+          const oldQueueRef = shopRef.collection('queues').doc(station.queueId);
+          tx.update(oldQueueRef, { servingStations: FieldValue.increment(-1) });
+        }
+        update['serving'] = false;
+      }
+
       letGoOfOthers(stationId);
-      tx.update(snap.ref, { activeStaffUid: callerUid, activeDeviceId: deviceId });
+      tx.update(snap.ref, update);
       return { stationId, label: station.label };
     }
 
@@ -90,6 +117,7 @@ export async function performClaimStation(
     const ref = stationsRef.doc();
     const station: Station = {
       label,
+      queueId,
       activeStaffUid: callerUid,
       currentTicketId: null,
       serving: false,

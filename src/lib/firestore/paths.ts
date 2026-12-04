@@ -119,28 +119,16 @@ export const ticketContactDoc = (
     TICKET_CONTACT_DOC,
   ).withConverter(ticketContactConverter);
 
-export const stations = (
-  shopId: string,
-  queueId: string,
-): CollectionReference<Station> =>
-  collection(db, 'shops', shopId, 'queues', queueId, 'stations').withConverter(
-    stationConverter,
-  );
+export const stations = (shopId: string): CollectionReference<Station> =>
+  collection(db, 'shops', shopId, 'stations').withConverter(stationConverter);
 
 export const stationDoc = (
   shopId: string,
-  queueId: string,
   stationId: string,
 ): DocumentReference<Station> =>
-  doc(
-    db,
-    'shops',
-    shopId,
-    'queues',
-    queueId,
-    'stations',
-    stationId,
-  ).withConverter(stationConverter);
+  doc(db, 'shops', shopId, 'stations', stationId).withConverter(
+    stationConverter,
+  );
 
 export const customerDoc = (uid: string): DocumentReference<Customer> =>
   doc(db, 'customers', uid).withConverter(customerConverter);

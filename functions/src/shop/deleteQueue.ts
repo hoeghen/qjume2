@@ -11,11 +11,16 @@ export interface DeleteQueueRequest {
 }
 
 /**
- * Permanently remove one queue: its tickets and stations, everything under
+ * Permanently remove one queue: its tickets and everything else under
  * `shops/{shopId}/queues/{queueId}`. Takes anyone currently waiting with it —
  * there is no server-only "clear it first" step the way `closeQueue`'s hard
  * mode offers; deleting is deleting, and the owner was warned before calling
  * this.
+ *
+ * Tills live at the shop level now, outside this subtree, so they are not
+ * swept up by the recursive delete below — and must not be: a till still
+ * paired to the deleted queue is unpaired first (`queueId: null`), rather
+ * than left pointing at a queue that no longer exists.
  *
  * `recursiveDelete` is not a transaction (Firestore has no such thing across
  * an unbounded subtree — see `deleteShop.ts`), so the existence check reads
@@ -54,6 +59,16 @@ export async function applyQueueDelete(
   if (!existing) {
     throw fail('not-found', 'queue-not-found', 'Queue not found.');
   }
+
+  const pairedStations = await shopRef
+    .collection('stations')
+    .where('queueId', '==', queueId)
+    .get();
+  await Promise.all(
+    pairedStations.docs.map((doc) =>
+      doc.ref.update({ queueId: null, serving: false, currentTicketId: null }),
+    ),
+  );
 
   await firestore.recursiveDelete(queueRef);
 
