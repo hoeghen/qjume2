@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { messageOf, reverseGeocode, suggestAddresses } from '../lib/functions.js';
 import { useT } from '../lib/i18n/LanguageContext.js';
+import { Spinner } from './Spinner.js';
 
 interface Suggestion {
   formatted: string;
@@ -173,7 +174,7 @@ export function AddressField({
         disabled={locating}
         onClick={useMyLocation}
       >
-        {locating ? t('addressField.locating') : t('addressField.useLocation')}
+        {locating && <Spinner />} {locating ? t('addressField.locating') : t('addressField.useLocation')}
       </button>
       {locateError && <p className="error">{locateError}</p>}
     </div>

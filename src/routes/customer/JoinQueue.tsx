@@ -5,6 +5,7 @@ import { joinQueue, messageOf } from '../../lib/functions.js';
 import { rememberTicket } from '../../lib/myTickets.js';
 import { recalledJoinDetails, rememberJoinDetails } from '../../lib/joinDetails.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
+import { Spinner } from '../../components/Spinner.js';
 
 interface Props {
   shopId: string;
@@ -90,7 +91,7 @@ export function JoinQueue({
             usually remembered from last time, so joining is one tap, and a
             focused field would open the phone's keyboard over the form. */}
         <button type="submit" disabled={busy} autoFocus>
-          {busy ? t('joinQueue.joining') : t('joinQueue.join')}
+          {busy && <Spinner />} {busy ? t('joinQueue.joining') : t('joinQueue.join')}
         </button>
         <button type="button" className="secondary" onClick={onCancel}>
           {t('common.cancel')}

@@ -7,30 +7,34 @@ import {
 import { messageOf } from '../../lib/functions.js';
 import { LocalizedLink } from '../../lib/i18n/LocalizedLink.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
+import { Spinner } from '../../components/Spinner.js';
 
 export function SignIn() {
   const { t } = useT();
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
-  const [busy, setBusy] = useState(false);
+  // The three sign-in options share a disabled-while-busy gate, but each
+  // needs its own spinner.
+  const [action, setAction] = useState<'email' | 'google' | 'apple' | null>(null);
+  const busy = action !== null;
   const [error, setError] = useState<string | null>(null);
 
-  async function run(fn: () => Promise<void>) {
-    setBusy(true);
+  async function run(which: 'email' | 'google' | 'apple', fn: () => Promise<void>) {
+    setAction(which);
     setError(null);
     try {
       await fn();
     } catch (e) {
       setError(messageOf(e));
     } finally {
-      setBusy(false);
+      setAction(null);
     }
   }
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
     if (!email.trim()) return;
-    void run(async () => {
+    void run('email', async () => {
       await sendEmailLink(email.trim());
       setSent(true);
     });
@@ -59,7 +63,7 @@ export function SignIn() {
             required
           />
           <button type="submit" disabled={busy}>
-            {t('shop.signIn.emailButton')}
+            {action === 'email' && <Spinner />} {t('shop.signIn.emailButton')}
           </button>
         </form>
       )}
@@ -71,17 +75,17 @@ export function SignIn() {
           type="button"
           className="secondary"
           disabled={busy}
-          onClick={() => void run(signInWithGoogle)}
+          onClick={() => void run('google', signInWithGoogle)}
         >
-          {t('shop.signIn.continueGoogle')}
+          {action === 'google' && <Spinner />} {t('shop.signIn.continueGoogle')}
         </button>
         <button
           type="button"
           className="secondary"
           disabled={busy}
-          onClick={() => void run(signInWithApple)}
+          onClick={() => void run('apple', signInWithApple)}
         >
-          {t('shop.signIn.continueApple')}
+          {action === 'apple' && <Spinner />} {t('shop.signIn.continueApple')}
         </button>
       </div>
 

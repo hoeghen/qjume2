@@ -18,6 +18,7 @@ import {
 } from '../../lib/freeServices.js';
 import type { Shop } from '../../types/index.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
+import { Spinner } from '../../components/Spinner.js';
 import { DeleteShopDialog } from '../shop/components/DeleteShopDialog.js';
 
 /**
@@ -40,7 +41,10 @@ export function AdminShopDetail() {
     `admin/${shopId}/queues`,
   );
 
-  const [busy, setBusy] = useState(false);
+  // 'suspend' or 'save' — the two async buttons on this page share a
+  // disabled-while-busy gate, but each needs its own spinner.
+  const [action, setAction] = useState<'suspend' | 'save' | null>(null);
+  const busy = action !== null;
   const [error, setError] = useState<string | null>(null);
   const [shopSaved, setShopSaved] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
@@ -51,11 +55,11 @@ export function AdminShopDetail() {
 
   const suspended = s.suspended;
   function toggleSuspension() {
-    setBusy(true);
+    setAction('suspend');
     setError(null);
     void (suspended ? reinstateShop({ shopId }) : suspendShop({ shopId }))
       .catch((e: unknown) => setError(messageOf(e)))
-      .finally(() => setBusy(false));
+      .finally(() => setAction(null));
   }
 
   function onSaveShop(event: FormEvent<HTMLFormElement>) {
@@ -69,7 +73,7 @@ export function AdminShopDetail() {
     const description = String(form.get('description') ?? '').trim() || null;
     const hasProfile = logo || hours || phone || description;
 
-    setBusy(true);
+    setAction('save');
     setError(null);
     setShopSaved(false);
     void adminUpdateShop({
@@ -80,7 +84,7 @@ export function AdminShopDetail() {
     })
       .then(() => setShopSaved(true))
       .catch((e: unknown) => setError(messageOf(e)))
-      .finally(() => setBusy(false));
+      .finally(() => setAction(null));
   }
 
   return (
@@ -123,6 +127,7 @@ export function AdminShopDetail() {
 
       <div className="row tight">
         <button type="button" disabled={busy} onClick={toggleSuspension}>
+          {action === 'suspend' && <Spinner />}{' '}
           {s.suspended ? t('admin.shopDetail.reinstate') : t('admin.shopDetail.suspend')}
         </button>
         <button
@@ -171,7 +176,7 @@ export function AdminShopDetail() {
 
         <div className="row">
           <button type="submit" disabled={busy}>
-            {t('common.save')}
+            {action === 'save' && <Spinner />} {t('common.save')}
           </button>
         </div>
       </form>
@@ -287,7 +292,7 @@ function FreeServicesAdmin({ shopId, shop }: { shopId: string; shop: Shop }) {
           required
         />
         <button type="submit" disabled={busy}>
-          {t('admin.freeServices.grant')}
+          {busy && <Spinner />} {t('admin.freeServices.grant')}
         </button>
       </form>
       {granted !== null && (

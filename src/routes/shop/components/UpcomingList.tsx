@@ -8,6 +8,7 @@ import { ticketContactDoc } from '../../../lib/firestore/index.js';
 import { useDoc } from '../../../lib/hooks/useFirestore.js';
 import { formatWaitCompact } from '../../../lib/format.js';
 import { useT } from '../../../lib/i18n/LanguageContext.js';
+import { Spinner } from '../../../components/Spinner.js';
 import type { Ticket } from '../../../types/index.js';
 
 type WaitingTicket = Ticket & { id: string };
@@ -38,13 +39,21 @@ export function UpcomingList({
   const [relinked, setRelinked] = useState<{ name: string; code: string } | null>(
     null,
   );
+  // Which row's button is mid-request — `relink:${ticketId}` or
+  // `remove:${ticketId}` — so the spinner lands on the one actually
+  // clicked, and a second tap can't fire while it's still running.
+  const [pending, setPending] = useState<string | null>(null);
+  const busy = pending !== null;
 
-  async function run(fn: () => Promise<void>) {
+  async function run(key: string, fn: () => Promise<void>) {
+    setPending(key);
     setError(null);
     try {
       await fn();
     } catch (e) {
       setError(messageOf(e));
+    } finally {
+      setPending(null);
     }
   }
 
@@ -101,9 +110,9 @@ export function UpcomingList({
               <button
                 type="button"
                 className="link"
-                disabled={!online}
+                disabled={!online || busy}
                 onClick={() =>
-                  void run(async () => {
+                  void run(`relink:${ticket.id}`, async () => {
                     const r = await relinkTicket({
                       shopId,
                       queueId,
@@ -113,21 +122,21 @@ export function UpcomingList({
                   })
                 }
               >
-                {t('shop.upcomingList.relink')}
+                {pending === `relink:${ticket.id}` && <Spinner />} {t('shop.upcomingList.relink')}
               </button>
               <button
                 type="button"
                 className="link danger"
-                disabled={!online}
+                disabled={!online || busy}
                 onClick={() =>
-                  void run(() =>
+                  void run(`remove:${ticket.id}`, () =>
                     removeTicket({ shopId, queueId, ticketId: ticket.id }).then(
                       () => undefined,
                     ),
                   )
                 }
               >
-                {t('shop.upcomingList.remove')}
+                {pending === `remove:${ticket.id}` && <Spinner />} {t('shop.upcomingList.remove')}
               </button>
             </span>
           </li>
