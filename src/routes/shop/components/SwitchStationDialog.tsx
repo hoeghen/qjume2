@@ -1,4 +1,5 @@
 import { useT } from '../../../lib/i18n/LanguageContext.js';
+import { Spinner } from '../../../components/Spinner.js';
 
 interface Props {
   name: string;
@@ -30,7 +31,7 @@ export function SwitchStationDialog({ name, busy, error, onDone, onCancel }: Pro
 
         <div className="stack">
           <button type="button" disabled={busy} onClick={onDone}>
-            {t('shop.switchStation.done')}
+            {busy && <Spinner />} {t('shop.switchStation.done')}
           </button>
           <button type="button" className="secondary" disabled={busy} onClick={onCancel}>
             {t('shop.switchStation.cancel')}

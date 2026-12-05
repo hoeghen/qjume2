@@ -18,6 +18,7 @@ import {
 import { useT } from '../../lib/i18n/LanguageContext.js';
 import { AddressField } from '../../components/AddressField.js';
 import { DeleteQueueDialog } from './components/DeleteQueueDialog.js';
+import { Spinner } from '../../components/Spinner.js';
 
 const PENALTIES: NoShowPenalty[] = ['back', 'back3', 'back5'];
 
@@ -213,7 +214,7 @@ export function QueueForm({
 
         <div className="row">
           <button type="submit" disabled={busy}>
-            {queueId ? t('shop.queueForm.save') : t('shop.queueForm.create')}
+            {busy && <Spinner />} {queueId ? t('shop.queueForm.save') : t('shop.queueForm.create')}
           </button>
           <button type="button" className="secondary" onClick={done}>
             {t('common.cancel')}

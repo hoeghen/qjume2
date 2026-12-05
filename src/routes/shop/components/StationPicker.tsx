@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useCollection, type WithId } from '../../../lib/hooks/useFirestore.js';
 import { allStationsOf } from '../../../lib/firestore/queries.js';
 import {
@@ -10,6 +10,7 @@ import {
 import { deviceId } from '../../../lib/device.js';
 import { useT } from '../../../lib/i18n/LanguageContext.js';
 import { tillLabel } from '../../../lib/tills.js';
+import { Spinner } from '../../../components/Spinner.js';
 import type { Station } from '../../../types/index.js';
 
 interface Props {
@@ -49,7 +50,10 @@ export function StationPicker({
     allStationsOf(shopId),
     `${shopId}/stations`,
   );
-  const [busy, setBusy] = useState(false);
+  // Which specific button is mid-request, so the spinner lands on the one
+  // actually clicked rather than every disabled button at once.
+  const [activeAction, setActiveAction] = useState<string | null>(null);
+  const busy = activeAction !== null;
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [confirmTakeover, setConfirmTakeover] = useState<string | null>(null);
@@ -60,6 +64,11 @@ export function StationPicker({
   // other queue, it claims directly — the server reassigns it in one step.
   const busyElsewhereWithCustomer = (s: Station & WithId) =>
     s.queueId !== queueId && s.currentTicketId != null;
+
+  // The create-first-till call is tried automatically exactly once per
+  // mount — without this, a failure would flip `busy` back to false, which
+  // would retrigger the very same effect below and silently retry forever.
+  const autoClaimAttempted = useRef(false);
 
   // Exactly one already open: take it rather than making staff choose from a
   // list of one. None at all: create and claim the first one the same way —
@@ -73,14 +82,40 @@ export function StationPicker({
       if (only && !busyElsewhereWithCustomer(only)) onPick(only.id, only.label);
       return;
     }
-    if (stations.length === 0) void claim();
+    if (stations.length === 0 && !autoClaimAttempted.current) {
+      autoClaimAttempted.current = true;
+      void claim();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoPick, stationId, stations, busy, onPick, queueId]);
 
   if (stationId) return null;
 
+  // Nothing to actually choose, and it is about to resolve itself above —
+  // showing the full "which till?" screen (with its "Open the first"
+  // button) for the one frame before that happens would be a flash on
+  // every brand new queue's very first visit. A failed attempt falls
+  // through to the real picker below instead of spinning forever.
+  const soleStation = stations?.length === 1 ? stations[0] : undefined;
+  const resolvingItself =
+    autoPick &&
+    !notice &&
+    !error &&
+    (!stations ||
+      stations.length === 0 ||
+      (soleStation !== undefined && !busyElsewhereWithCustomer(soleStation)));
+  if (resolvingItself) {
+    return (
+      <main className="panel">
+        <p className="loading-row">
+          <Spinner /> {t('common.loading')}
+        </p>
+      </main>
+    );
+  }
+
   async function claim(existingId?: string) {
-    setBusy(true);
+    setActiveAction(`claim:${existingId ?? 'new'}`);
     setError(null);
     try {
       const result = await claimStation({
@@ -93,12 +128,12 @@ export function StationPicker({
     } catch (e) {
       setError(messageOf(e));
     } finally {
-      setBusy(false);
+      setActiveAction(null);
     }
   }
 
   async function takeover(s: Station & WithId) {
-    setBusy(true);
+    setActiveAction(`takeover:${s.id}`);
     setError(null);
     try {
       if (s.queueId) {
@@ -120,12 +155,12 @@ export function StationPicker({
     } catch (e) {
       setError(messageOf(e));
     } finally {
-      setBusy(false);
+      setActiveAction(null);
     }
   }
 
   async function remove(id: string, force: boolean) {
-    setBusy(true);
+    setActiveAction(`delete:${id}`);
     setError(null);
     try {
       await deleteStation({ shopId, stationId: id, deviceId: deviceId(), force });
@@ -133,7 +168,7 @@ export function StationPicker({
     } catch (e) {
       setError(messageOf(e));
     } finally {
-      setBusy(false);
+      setActiveAction(null);
     }
   }
 
@@ -165,6 +200,7 @@ export function StationPicker({
                   disabled={busy}
                   onClick={() => void takeover(s)}
                 >
+                  {activeAction === `takeover:${s.id}` && <Spinner />}{' '}
                   {t('shop.stationPicker.takeover')}
                 </button>
                 <button
@@ -195,6 +231,7 @@ export function StationPicker({
                   disabled={busy}
                   onClick={() => void remove(s.id, heldElsewhere)}
                 >
+                  {activeAction === `delete:${s.id}` && <Spinner />}{' '}
                   {t(heldElsewhere ? 'shop.stationPicker.deleteAnyway' : 'shop.stationPicker.delete')}
                 </button>
                 <button type="button" className="secondary" disabled={busy} onClick={() => setConfirmDelete(null)}>
@@ -212,7 +249,7 @@ export function StationPicker({
                   busyElsewhereWithCustomer(s) ? setConfirmTakeover(s.id) : void claim(s.id)
                 }
               >
-                {name}
+                {activeAction === `claim:${s.id}` && <Spinner />} {name}
               </button>
               {deletable && (
                 <button
@@ -234,6 +271,7 @@ export function StationPicker({
           disabled={busy}
           onClick={() => void claim()}
         >
+          {activeAction === 'claim:new' && <Spinner />}{' '}
           {stations?.length
             ? t('shop.stationPicker.openAnother')
             : t('shop.stationPicker.openFirst')}

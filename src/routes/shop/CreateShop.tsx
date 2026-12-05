@@ -3,6 +3,7 @@ import { createShop, setQueueStatus } from '../../lib/firestore/writes.js';
 import { createQueue, messageOf } from '../../lib/functions.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
 import { AddressField } from '../../components/AddressField.js';
+import { Spinner } from '../../components/Spinner.js';
 import { rememberJustCreated } from './ShopWelcome.js';
 import { QUEUE_DEFAULTS, type Shop } from '../../types/index.js';
 
@@ -90,7 +91,7 @@ export function CreateShop({ ownerUid }: { ownerUid: string }) {
         <p className="hint">{t('shop.createShop.addressHint')}</p>
 
         <button type="submit" disabled={busy}>
-          {t('shop.createShop.submit')}
+          {busy && <Spinner />} {t('shop.createShop.submit')}
         </button>
       </form>
 

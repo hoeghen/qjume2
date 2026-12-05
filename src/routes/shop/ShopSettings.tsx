@@ -14,6 +14,7 @@ import { deviceId } from '../../lib/device.js';
 import { LocalizedLink } from '../../lib/i18n/LocalizedLink.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
 import { tillLabel } from '../../lib/tills.js';
+import { Spinner } from '../../components/Spinner.js';
 import { RenameShop } from './components/RenameShop.js';
 import { DeleteShopDialog } from './components/DeleteShopDialog.js';
 import { useShopContext } from './ShopHome.js';
@@ -38,13 +39,18 @@ export function ShopSettings() {
   const owner = useDoc(isOwner ? shopOwnerDoc(shopId) : null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [busy, setBusy] = useState(false);
+  // 'add', or `remove:${uid}` — so the spinner lands on whichever one is
+  // actually running, not both the form and every remove button at once.
+  const [staffAction, setStaffAction] = useState<string | null>(null);
+  const busy = staffAction !== null;
   const [error, setError] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const [showDelete, setShowDelete] = useState(false);
   const [exclusiveBusy, setExclusiveBusy] = useState(false);
   const [exclusiveError, setExclusiveError] = useState<string | null>(null);
-  const [tillBusy, setTillBusy] = useState(false);
+  // 'add', or `delete:${stationId}` — same reasoning as staffAction above.
+  const [tillAction, setTillAction] = useState<string | null>(null);
+  const tillBusy = tillAction !== null;
   const [tillError, setTillError] = useState<string | null>(null);
   const [confirmDeleteTill, setConfirmDeleteTill] = useState<string | null>(null);
 
@@ -59,7 +65,7 @@ export function ShopSettings() {
 
   function add(event: FormEvent) {
     event.preventDefault();
-    setBusy(true);
+    setStaffAction('add');
     setError(null);
     void addStaff({ shopId, name: name.trim(), email: email.trim() })
       .then(() => {
@@ -67,16 +73,16 @@ export function ShopSettings() {
         setEmail('');
       })
       .catch((e: unknown) => setError(messageOf(e)))
-      .finally(() => setBusy(false));
+      .finally(() => setStaffAction(null));
   }
 
   function remove(uid: string) {
-    setBusy(true);
+    setStaffAction(`remove:${uid}`);
     setError(null);
     void removeStaff({ shopId, uid })
       .then(() => setConfirmRemove(null))
       .catch((e: unknown) => setError(messageOf(e)))
-      .finally(() => setBusy(false));
+      .finally(() => setStaffAction(null));
   }
 
   function toggleExclusive(checked: boolean) {
@@ -88,20 +94,20 @@ export function ShopSettings() {
   }
 
   function addTill() {
-    setTillBusy(true);
+    setTillAction('add');
     setTillError(null);
     void addStation({ shopId })
       .catch((e: unknown) => setTillError(messageOf(e)))
-      .finally(() => setTillBusy(false));
+      .finally(() => setTillAction(null));
   }
 
   function removeTill(stationId: string, force: boolean) {
-    setTillBusy(true);
+    setTillAction(`delete:${stationId}`);
     setTillError(null);
     void deleteStation({ shopId, stationId, deviceId: deviceId(), force })
       .then(() => setConfirmDeleteTill(null))
       .catch((e: unknown) => setTillError(messageOf(e)))
-      .finally(() => setTillBusy(false));
+      .finally(() => setTillAction(null));
   }
 
   return (
@@ -128,7 +134,9 @@ export function ShopSettings() {
             disabled={exclusiveBusy || shop.loading}
             onChange={(e) => toggleExclusive(e.target.checked)}
           />
-          <span>{t('shop.settings.exclusiveLabel')}</span>
+          <span>
+            {exclusiveBusy && <Spinner />} {t('shop.settings.exclusiveLabel')}
+          </span>
         </label>
         {exclusiveError && (
           <p className="error" role="alert">
@@ -159,6 +167,7 @@ export function ShopSettings() {
                       disabled={busy}
                       onClick={() => remove(member.id)}
                     >
+                      {staffAction === `remove:${member.id}` && <Spinner />}{' '}
                       {t('shop.settings.remove')}
                     </button>
                     <button
@@ -208,7 +217,7 @@ export function ShopSettings() {
           />
           <p className="hint">{t('shop.settings.addHint')}</p>
           <button type="submit" disabled={busy}>
-            {t('shop.settings.add')}
+            {staffAction === 'add' && <Spinner />} {t('shop.settings.add')}
           </button>
         </form>
         {error && (
@@ -252,6 +261,7 @@ export function ShopSettings() {
                       disabled={tillBusy}
                       onClick={() => removeTill(s.id, heldElsewhere)}
                     >
+                      {tillAction === `delete:${s.id}` && <Spinner />}{' '}
                       {t(
                         heldElsewhere
                           ? 'shop.stationPicker.deleteAnyway'
@@ -302,7 +312,7 @@ export function ShopSettings() {
             disabled={tillBusy}
             onClick={addTill}
           >
-            {t('shop.settings.addTill')}
+            {tillAction === 'add' && <Spinner />} {t('shop.settings.addTill')}
           </button>
           {tillError && (
             <p className="error" role="alert">
