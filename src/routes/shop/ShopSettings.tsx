@@ -37,6 +37,9 @@ export function ShopSettings() {
     `${shopId}/all-stations`,
   );
   const owner = useDoc(isOwner ? shopOwnerDoc(shopId) : null);
+  // Hidden until "Tilføj medarbejder" is tapped, the same reveal-on-click
+  // shape as RenameShop's own link-then-form.
+  const [addingStaff, setAddingStaff] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   // 'add', or `remove:${uid}` — so the spinner lands on whichever one is
@@ -145,94 +148,116 @@ export function ShopSettings() {
         )}
       </section>
 
-      <section className="stack">
-        <h2>{t('shop.settings.staffTitle')}</h2>
-        <p className="hint">{t('shop.settings.staffHint')}</p>
-        {staff && staff.length === 0 && <p className="muted">{t('shop.settings.noStaff')}</p>}
-        <ul className="queue-list">
-          {staff?.map((member) => {
-            const label = member.name || member.email || member.id;
-            return (
-              <li key={member.id}>
-                <div>
-                  <strong>{label}</strong>
-                  {member.name && member.email && <p className="muted">{member.email}</p>}
-                </div>
-                {confirmRemove === member.id ? (
-                  <span className="row tight">
-                    <span>{t('shop.settings.confirmRemove', { name: label })}</span>
-                    <button
-                      type="button"
-                      className="danger"
-                      disabled={busy}
-                      onClick={() => remove(member.id)}
-                    >
-                      {staffAction === `remove:${member.id}` && <Spinner />}{' '}
-                      {t('shop.settings.remove')}
-                    </button>
-                    <button
-                      type="button"
-                      className="secondary"
-                      disabled={busy}
-                      onClick={() => setConfirmRemove(null)}
-                    >
-                      {t('common.cancel')}
-                    </button>
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    className="link danger"
-                    disabled={busy}
-                    aria-label={t('shop.settings.removeNamed', { name: label })}
-                    onClick={() => setConfirmRemove(member.id)}
-                  >
-                    {t('shop.settings.remove')}
-                  </button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-
-        <form onSubmit={add} className="stack">
-          <h3>{t('shop.settings.addTitle')}</h3>
-          <label htmlFor="staff-name">{t('shop.settings.nameLabel')}</label>
-          <input
-            id="staff-name"
-            value={name}
-            maxLength={40}
-            autoComplete="off"
-            onChange={(e) => setName(e.target.value)}
-            required
-          />
-          <label htmlFor="staff-email">{t('shop.settings.emailLabel')}</label>
-          <input
-            id="staff-email"
-            type="email"
-            value={email}
-            autoComplete="off"
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <p className="hint">{t('shop.settings.addHint')}</p>
-          <button type="submit" disabled={busy}>
-            {staffAction === 'add' && <Spinner />} {t('shop.settings.add')}
-          </button>
-        </form>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-      </section>
-
       <details className="advanced-settings">
         <summary>{t('shop.queueForm.advanced')}</summary>
         <div className="stack">
           <LocalizedLink className="button secondary" to="/shop/q/new">
             {t('shop.queueList.newQueue')}
           </LocalizedLink>
+
+          <h3>{t('shop.settings.staffTitle')}</h3>
+          <p className="hint">{t('shop.settings.staffHint')}</p>
+          {staff && staff.length === 0 && <p className="muted">{t('shop.settings.noStaff')}</p>}
+          <ul className="queue-list">
+            {staff?.map((member) => {
+              const label = member.name || member.email || member.id;
+              return (
+                <li key={member.id}>
+                  <div>
+                    <strong>{label}</strong>
+                    {member.name && member.email && <p className="muted">{member.email}</p>}
+                  </div>
+                  {confirmRemove === member.id ? (
+                    <span className="row tight">
+                      <span>{t('shop.settings.confirmRemove', { name: label })}</span>
+                      <button
+                        type="button"
+                        className="danger"
+                        disabled={busy}
+                        onClick={() => remove(member.id)}
+                      >
+                        {staffAction === `remove:${member.id}` && <Spinner />}{' '}
+                        {t('shop.settings.remove')}
+                      </button>
+                      <button
+                        type="button"
+                        className="secondary"
+                        disabled={busy}
+                        onClick={() => setConfirmRemove(null)}
+                      >
+                        {t('common.cancel')}
+                      </button>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="link danger"
+                      disabled={busy}
+                      aria-label={t('shop.settings.removeNamed', { name: label })}
+                      onClick={() => setConfirmRemove(member.id)}
+                    >
+                      {t('shop.settings.remove')}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+
+          {!addingStaff ? (
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                setName('');
+                setEmail('');
+                setError(null);
+                setAddingStaff(true);
+              }}
+            >
+              {t('shop.settings.addTitle')}
+            </button>
+          ) : (
+            <form onSubmit={add} className="stack">
+              <label htmlFor="staff-name">{t('shop.settings.nameLabel')}</label>
+              <input
+                id="staff-name"
+                value={name}
+                maxLength={40}
+                autoComplete="off"
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+              <label htmlFor="staff-email">{t('shop.settings.emailLabel')}</label>
+              <input
+                id="staff-email"
+                type="email"
+                value={email}
+                autoComplete="off"
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+              <p className="hint">{t('shop.settings.addHint')}</p>
+              <div className="row tight">
+                <button type="submit" disabled={busy}>
+                  {staffAction === 'add' && <Spinner />} {t('shop.settings.add')}
+                </button>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={busy}
+                  onClick={() => setAddingStaff(false)}
+                >
+                  {t('common.cancel')}
+                </button>
+              </div>
+            </form>
+          )}
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
 
           <h3>{t('shop.settings.tillsTitle')}</h3>
           {tills && tills.length === 0 && (
