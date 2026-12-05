@@ -379,9 +379,9 @@ button.link.danger { color: var(--danger); }
 }
 
 /* ---------- status ---------- */
-/* A paused queue nobody notices is worse than a closed one: customers keep
-   waiting for a turn that is not coming. Full width, high contrast, top of
-   screen — legible from across a counter. */
+/* A closed queue nobody notices is worse than one left open: a customer could
+   still be staring at a ticket number that is not coming. Full width, high
+   contrast, top of screen — legible from across a counter. */
 .status-banner {
   display: flex;
   flex-direction: column;
@@ -393,10 +393,14 @@ button.link.danger { color: var(--danger); }
 }
 .status-banner strong { font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.04em; }
 .status-banner > span.loading-row { margin-top: 6px; }
-.status-banner.status-paused,
-.status-banner.status-drainMode { background: var(--warn-bg); color: var(--warn-fg); }
-.status-banner.status-closed,
-.status-banner.status-unavailable { background: var(--stop-bg); color: var(--stop-fg); }
+.status-banner.status-closed { background: var(--stop-bg); color: var(--stop-fg); }
+/* Online joining blocked while the queue stays open — a milder, reversible
+   state, not the same weight as closed. */
+.status-banner.status-blockedOnline { background: var(--warn-bg); color: var(--warn-fg); }
+/* Connectivity banners on the serve screen — nothing to do with queue status,
+   they just borrow the same look. */
+.status-banner.conn-offline { background: var(--stop-bg); color: var(--stop-fg); }
+.status-banner.conn-catchingUp { background: var(--warn-bg); color: var(--warn-fg); }
 
 .badge {
   font-size: 10px;
@@ -408,9 +412,31 @@ button.link.danger { color: var(--danger); }
   color: var(--ink);
 }
 .badge.status-open { background: var(--cream-tint); color: var(--ink); }
-.badge.status-drainMode { background: var(--orange-cta); color: #fff; }
-.badge.status-paused { background: var(--warn-bg); color: var(--warn-fg); }
-.badge.status-closed, .badge.status-unavailable { background: var(--stop-bg); color: var(--stop-fg); }
+.badge.status-closed { background: var(--stop-bg); color: var(--stop-fg); }
+.badge.badge-block-online { background: var(--warn-bg); color: var(--warn-fg); }
+/* The "paid" plan badge, picked out with its own solid fill rather than a
+   status colour — the plan is neither good nor bad news. */
+.badge.badge-plan-paid { background: var(--orange-cta); color: #fff; }
+
+/* The monitor's red "Blocked" mark over its own join code: the code stays
+   visible underneath (so it's clear why scanning does nothing), but a solid
+   red overlay with the label makes it unmistakable from across the room. */
+.monitor-scan-blocked { position: relative; }
+.monitor-scan-blocked::after {
+  content: attr(data-blocked-label);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(190 30 30 / 0.85);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.3rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: inherit;
+}
 
 /* ---------- serving ---------- */
 .serving-header {

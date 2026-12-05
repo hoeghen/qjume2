@@ -94,10 +94,10 @@ export function AdminShopDetail() {
       <header className="serving-header">
         <h1>{s.name}</h1>
         {/* Not a status colour: the plan is neither good nor bad news, so it
-            gets the plain badge, with the paid tier picked out by the one
-            solid fill the badge set has (drainMode's), not the stop colour a
-            queue-status badge would otherwise reach for. */}
-        <span className={`badge${s.plan === 'paid' ? ' status-drainMode' : ''}`}>
+            gets the plain badge, with the paid tier picked out by its own
+            solid fill, not the stop colour a queue-status badge would
+            otherwise reach for. */}
+        <span className={`badge${s.plan === 'paid' ? ' badge-plan-paid' : ''}`}>
           {t(`admin.planLabel.${s.plan}`)}
         </span>
         {s.suspended && <span className="badge status-closed">{t('admin.shopList.suspended')}</span>}
@@ -198,6 +198,11 @@ export function AdminShopDetail() {
               <span className={`badge status-${q.status}`}>
                 {t(`shopQueueStatus.${q.status}`)}
               </span>
+              {q.status === 'open' && q.blockOnline && (
+                <span className="badge badge-block-online">
+                  {t('shop.queueList.onlineBlocked')}
+                </span>
+              )}
               <p className="muted">
                 {t('admin.shopDetail.waitingAddress', { count: q.waitingCount, address: q.address })}
               </p>

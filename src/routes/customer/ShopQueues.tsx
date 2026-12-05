@@ -11,10 +11,6 @@ import { CategoryIcon } from '../../components/CategoryIcon.js';
 import { LocalizedLink } from '../../lib/i18n/LocalizedLink.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
 import { statusBadgeLabel } from '../../lib/i18n/statusLabels.js';
-import type { QueueStatus } from '../../types/index.js';
-
-/** Open lines first: a shut one is not what someone came here to find. */
-const OPEN_FIRST: QueueStatus[] = ['open', 'drainMode'];
 
 /**
  * Every queue at one shop.
@@ -55,8 +51,8 @@ export function ShopQueues() {
   // one is still a reasonable headline rather than showing none at all.
   const category = queues?.[0]?.category ?? null;
   const sorted = [...(queues ?? [])].sort((a, b) => {
-    const openA = OPEN_FIRST.includes(a.status) ? 0 : 1;
-    const openB = OPEN_FIRST.includes(b.status) ? 0 : 1;
+    const openA = a.status === 'open' ? 0 : 1;
+    const openB = b.status === 'open' ? 0 : 1;
     return openA - openB || a.name.localeCompare(b.name);
   });
 

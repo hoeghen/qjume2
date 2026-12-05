@@ -26,19 +26,6 @@ describe('stopServing', () => {
     expect((await getStation(fx, stationId)).serving).toBe(false);
   });
 
-  it('takes the queue offline when it was the last station serving', async () => {
-    const fx = await seedQueue({}, { status: 'open' });
-    const stationId = await seedStation(fx, 'Till 1', { serving: true });
-
-    await performStopServing(testDb, OWNER_UID, {
-      shopId: fx.shopId,
-      queueId: fx.queueId,
-      stationId,
-    });
-
-    expect((await getQueue(fx)).status).toBe('unavailable');
-  });
-
   it('leaves the queue open while another station is still serving', async () => {
     const fx = await seedQueue({}, { status: 'open' });
     const stationId = await seedStation(fx, 'Till 1', { serving: true });
@@ -68,21 +55,20 @@ describe('stopServing', () => {
     expect((await getQueue(fx)).servingStations).toBe(1);
   });
 
-  it.each(['paused', 'drainMode', 'closed'] as const)(
-    'does not disturb a %s queue',
-    async (status) => {
-      const fx = await seedQueue({}, { status });
-      const stationId = await seedStation(fx, 'Till 1', { serving: true });
+  it('never changes status or blockOnline, even when it was the last station serving', async () => {
+    const fx = await seedQueue({}, { status: 'open', blockOnline: true });
+    const stationId = await seedStation(fx, 'Till 1', { serving: true });
 
-      await performStopServing(testDb, OWNER_UID, {
-        shopId: fx.shopId,
-        queueId: fx.queueId,
-        stationId,
-      });
+    await performStopServing(testDb, OWNER_UID, {
+      shopId: fx.shopId,
+      queueId: fx.queueId,
+      stationId,
+    });
 
-      expect((await getQueue(fx)).status).toBe(status);
-    },
-  );
+    const queue = await getQueue(fx);
+    expect(queue.status).toBe('open');
+    expect(queue.blockOnline).toBe(true);
+  });
 
   it('rejects someone with no serving access', async () => {
     const fx = await seedQueue();

@@ -9,8 +9,6 @@ import { useT } from '../../lib/i18n/LanguageContext.js';
 interface Props {
   shopId: string;
   queueId: string;
-  /** Arrived by scanning a code in the shop, so drain mode still admits them. */
-  atCounter: boolean;
   onJoined: (ticketId: string, resumeCode: string) => void;
   onCancel: () => void;
 }
@@ -23,7 +21,6 @@ interface Props {
 export function JoinQueue({
   shopId,
   queueId,
-  atCounter,
   onJoined,
   onCancel,
 }: Props) {
@@ -54,7 +51,6 @@ export function JoinQueue({
           displayName,
           locale,
           ...(trimmedEmail ? { email: trimmedEmail } : {}),
-          ...(atCounter ? { atCounter: true } : {}),
         });
         rememberTicket(shopId, queueId, result.ticketId);
         rememberJoinDetails({ name: displayName, email: trimmedEmail });

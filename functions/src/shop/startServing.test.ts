@@ -14,7 +14,7 @@ beforeEach(clearFirestore);
 
 describe('startServing', () => {
   it('marks the station serving and stamps activity', async () => {
-    const fx = await seedQueue({}, { status: 'unavailable' });
+    const fx = await seedQueue({}, { status: 'open' });
     const stationId = await seedStation(fx, 'Till 1');
 
     await performStartServing(testDb, OWNER_UID, {
@@ -46,8 +46,8 @@ describe('startServing', () => {
     expect((await getQueue(fx)).servingStations).toBe(2);
   });
 
-  it('reopens an unavailable queue', async () => {
-    const fx = await seedQueue({}, { status: 'unavailable' });
+  it('never changes status or blockOnline, even on a closed queue', async () => {
+    const fx = await seedQueue({}, { status: 'closed', blockOnline: true });
     const stationId = await seedStation(fx, 'Till 1');
 
     await performStartServing(testDb, OWNER_UID, {
@@ -56,24 +56,10 @@ describe('startServing', () => {
       stationId,
     });
 
-    expect((await getQueue(fx)).status).toBe('open');
+    const queue = await getQueue(fx);
+    expect(queue.status).toBe('closed');
+    expect(queue.blockOnline).toBe(true);
   });
-
-  it.each(['paused', 'drainMode', 'closed'] as const)(
-    'does not reopen a %s queue',
-    async (status) => {
-      const fx = await seedQueue({}, { status });
-      const stationId = await seedStation(fx, 'Till 1');
-
-      await performStartServing(testDb, OWNER_UID, {
-        shopId: fx.shopId,
-        queueId: fx.queueId,
-        stationId,
-      });
-
-      expect((await getQueue(fx)).status).toBe(status);
-    },
-  );
 
   it('rejects someone with no serving access', async () => {
     const fx = await seedQueue();

@@ -22,23 +22,14 @@ export const da: DeepPartial<typeof en> = {
 
   status: {
     badge: {
-      drainMode: 'Lukker snart',
-      paused: 'På pause',
-      unavailable: 'Midlertidigt utilgængelig',
       closed: 'Lukket',
     },
     note: {
-      drainMode: 'Lukker snart — tager ikke imod nye.',
-      paused: 'På pause et øjeblik. Der bliver ikke kaldt lige nu.',
-      unavailable:
-        'Butikken er offline, så tallene kan være forældede, og ingen nye kan tilslutte sig.',
       closed: 'Lukket.',
+      blockedOnline: 'Tager ikke imod online-tilmeldinger lige nu — spørg ved disken.',
     },
     closedToJoiners: {
-      paused: 'Det er ikke muligt at tilslutte sig lige nu.',
-      unavailable: 'Tager ikke imod nye lige nu.',
       closed: 'Denne kø er lukket.',
-      default: 'Tager ikke imod nye.',
     },
   },
 
@@ -252,7 +243,6 @@ export const da: DeepPartial<typeof en> = {
     alreadyServed: 'Du er blevet betjent.',
     calledAnyMoment: 'Du bliver kaldt op når som helst',
     peopleAhead: { one: '{count} person foran dig', other: '{count} personer foran dig' },
-    offlineNotice: 'Butikken er offline, så dette kan være forældet. Din plads er sikker.',
     missedCalls: 'Du har misset {count} af 3 opkald. Efter tre mister du din plads.',
     leaveQueue: 'Forlad køen',
     place: 'Du er nr. {n} i køen',
@@ -317,13 +307,11 @@ export const da: DeepPartial<typeof en> = {
     tillClosed: 'Lukket',
     scanToJoin: 'Scan for at tilslutte dig',
     scanHint: 'Ret kameraet mod koden. Du beholder din plads på din egen telefon, og vi fortæller dig, når du er tæt på.',
+    scanBlocked: 'Blokeret',
   },
 
   shopQueueStatus: {
     open: 'Åben',
-    drainMode: 'Lukker — kun personligt fremmøde',
-    paused: 'På pause',
-    unavailable: 'Offline',
     closed: 'Lukket',
   },
 
@@ -387,6 +375,7 @@ export const da: DeepPartial<typeof en> = {
       tills: { one: '{count} kasse', other: '{count} kasser' },
       openTills: { one: '{count} åben', other: '{count} åbne' },
       noTills: 'Ingen kasser endnu',
+      onlineBlocked: 'Online blokeret',
     },
 
     settings: {
@@ -488,8 +477,8 @@ export const da: DeepPartial<typeof en> = {
       notHere: 'Ikke til stede',
       alsoServing: 'Betjener også',
       waitingHeading: 'Venter',
-      resume: 'Genoptag',
-      pause: 'Pause',
+      blockOnline: 'Bloker online',
+      unblockOnline: 'Fjern blokering',
       addWalkIn: 'Tilføj fremmødt',
       openQueue: 'Åbn kø',
       close: 'Luk',
@@ -525,26 +514,14 @@ export const da: DeepPartial<typeof en> = {
       addToQueue: 'Tilføj til kø',
     },
 
-    pauseBanner: {
-      paused: { label: 'På pause', detail: 'Der bliver ikke kaldt. Kunder kan stadig se deres plads.' },
-      drainMode: {
-        label: 'Lukker',
-        detail: 'Ingen nye kan tilslutte sig online. Du kan stadig tilføje fremmødte ved disken.',
-      },
-      unavailable: {
-        label: 'Offline',
-        detail: 'Ingen betjener lige nu. At åbne denne skærm starter betjeningen og åbner igen.',
-      },
-      closed: { label: 'Lukket', detail: 'Åbn køen for at begynde at tage imod nye.' },
-    },
+    closedBanner: { label: 'Lukket', detail: 'Åbn køen for at begynde at tage imod nye.' },
 
     closeDialog: {
       ariaLabel: 'Luk køen',
       title: 'Luk køen',
       nobodyWaiting: 'Ingen venter.',
       someWaiting: { one: '{count} person venter stadig.', other: '{count} personer venter stadig.' },
-      drainAction: 'Stop online tilslutning, færdiggør betjening',
-      hardAction: 'Luk nu og ryd køen',
+      confirmAction: 'Luk nu og ryd køen',
     },
 
     upcomingList: {
@@ -735,7 +712,7 @@ export const da: DeepPartial<typeof en> = {
       s5BodyAfter: ').',
 
       s6Heading: '6. Tilgængelighed',
-      s6Body: 'Vi bestræber os på at holde Tjenesten kørende, men garanterer ikke, at den vil være uafbrudt eller fejlfri. Hvis en Butiks forbindelse afbrydes, markeres dens kø som utilgængelig for nye deltagere, indtil den genopretter forbindelsen, og fortsætter betjeningen, hvor den slap — vi er ikke ansvarlige for, at en Butiks eget netværk eller enhed svigter.',
+      s6Body: 'Vi bestræber os på at holde Tjenesten kørende, men garanterer ikke, at den vil være uafbrudt eller fejlfri. En Butik kan til enhver tid lukke en kø, eller stoppe den for nye online-tilmeldinger — vi er ikke ansvarlige for en Butiks egne beslutninger, netværk eller enhed svigter.',
 
       s7Heading: '7. Ansvarsfraskrivelser og ansvar',
       s7Body: 'Tjenesten leveres "som den er", uden garantier af nogen art ud over dem, loven ikke tillader os at udelukke. I det videst mulige omfang, loven tillader, er Bitwork ikke ansvarlig for indirekte tab eller følgeskader som følge af brug af Tjenesten, herunder tabt forretning eller tabte kunder som følge af, at en kø er utilgængelig. Intet i disse vilkår begrænser ansvar for død, personskade eller svig, hvor loven ikke tillader, at det begrænses.',

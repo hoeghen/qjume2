@@ -11,7 +11,7 @@ import {
 import { distanceBetween, geohashQueryBounds } from 'geofire-common';
 import { db } from './firebase.js';
 import { queueConverter } from './firestore/converters.js';
-import type { Queue, QueueCategory, QueueStatus } from '../types/index.js';
+import type { Queue, QueueCategory } from '../types/index.js';
 import { track } from './activity.js';
 
 export interface DiscoveredQueue extends Queue {
@@ -236,9 +236,6 @@ async function queryRing(
   return [...found.values()];
 }
 
-/** Statuses a customer would call "open for business". */
-const ACTIVE: QueueStatus[] = ['open', 'drainMode'];
-
 function matchesSearch(queue: DiscoveredQueue, search: string): boolean {
   const needle = search.trim().toLowerCase();
   if (!needle) return true;
@@ -260,8 +257,8 @@ export function applyFilters(
     if (filters.category !== 'all' && q.category !== filters.category) {
       return false;
     }
-    if (filters.status === 'active' && !ACTIVE.includes(q.status)) return false;
-    if (filters.status === 'inactive' && ACTIVE.includes(q.status)) return false;
+    if (filters.status === 'active' && q.status !== 'open') return false;
+    if (filters.status === 'inactive' && q.status === 'open') return false;
     return matchesSearch(q, filters.search);
   });
 

@@ -13,9 +13,6 @@ import { JoinQueue } from './JoinQueue.js';
 import { TicketView } from './TicketView.js';
 import { ResumeForm } from './components/ResumeForm.js';
 import { forgetTicket, heldTicket } from '../../lib/myTickets.js';
-import type { QueueStatus } from '../../types/index.js';
-
-const NOTE_STATUSES: QueueStatus[] = ['drainMode', 'paused', 'unavailable', 'closed'];
 
 export function QueueDetail() {
   const { t, tn } = useT();
@@ -23,9 +20,6 @@ export function QueueDetail() {
   const [params] = useSearchParams();
   // A QR code at the counter drops straight into the join form.
   const [joining, setJoining] = useState(params.get('join') === '1');
-  // Scanned in the shop rather than followed from a link, so a draining queue
-  // still takes them — the same rule staff get when adding a walk-in.
-  const atCounter = params.get('at') === 'counter';
   const [ticketId, setTicketId] = useState<string | null>(() =>
     heldTicket(shopId, queueId),
   );
@@ -80,23 +74,23 @@ export function QueueDetail() {
   const otherQueues = Math.max(0, (siblings?.length ?? 1) - 1);
   // Out of free services outranks the queue's own status: whatever that
   // says, the shop is not taking new customers until it subscribes.
-  //
-  // Someone already holding a ticket in an offline queue is told once, here,
-  // in words about their own place — "no new joiners" is not news to them.
   const note = q.shopOutOfFreeServices
     ? t('queueDetail.notTakingNewCustomers')
-    : ticketId && q.status === 'unavailable'
-      ? t('ticketView.offlineNotice')
-      : NOTE_STATUSES.includes(q.status)
-        ? t(`status.note.${q.status}`)
+    : q.status === 'closed'
+      ? t('status.note.closed')
+      : q.status === 'open' && q.blockOnline
+        ? t('status.note.blockedOnline')
         : null;
   // A platform suspension refuses a join regardless of the queue's own
   // status — checked here too so the button doesn't invite a tap that the
-  // server would only then refuse. See CLAUDE.md decision 9.
+  // server would only then refuse. See CLAUDE.md decision 9. `blockOnline`
+  // never lets a remote join through, same as `joinQueue` itself — only a
+  // staff-added walk-in is exempt from it.
   const joinable =
     !q.shopSuspended &&
     !q.shopOutOfFreeServices &&
-    (q.status === 'open' || (atCounter && q.status === 'drainMode'));
+    q.status === 'open' &&
+    !q.blockOnline;
 
   return (
     <main>
@@ -119,7 +113,11 @@ export function QueueDetail() {
 
       {note && (
         <p
-          className={`status-banner status-${q.shopOutOfFreeServices ? 'closed' : q.status}`}
+          className={`status-banner status-${
+            q.shopOutOfFreeServices || q.status === 'closed'
+              ? 'closed'
+              : 'blockedOnline'
+          }`}
           role="status"
         >
           <span>{note}</span>
@@ -193,7 +191,6 @@ export function QueueDetail() {
         <JoinQueue
           shopId={shopId}
           queueId={queueId}
-          atCounter={atCounter}
           onJoined={(id) => {
             setTicketId(id);
             setJoining(false);

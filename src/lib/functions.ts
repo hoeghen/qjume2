@@ -35,8 +35,6 @@ export const joinQueue = callable<
     displayName: string;
     email?: string;
     phone?: string;
-    /** Scanned the monitor's QR code, so they are in the shop. */
-    atCounter?: boolean;
     /** The language they joined in; notifications are written in it. */
     locale?: Locale;
   },
@@ -211,7 +209,7 @@ export const resetServiceTime = callable<
 >('resetServiceTime');
 
 export const closeQueue = callable<
-  { shopId: string; queueId: string; mode: 'drain' | 'hard' },
+  { shopId: string; queueId: string },
   { clearedCount: number }
 >('closeQueue');
 

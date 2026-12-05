@@ -9,18 +9,37 @@ import type { QueueStatus, Shop, ShopOwner } from '../../types/index.js';
  *
  * Everything else about a queue goes through a Cloud Function, because it
  * needs a query, a secret, or trust the client does not have. These do not:
- * pausing and the exclusive-queues toggle are single fields simple enough
- * for the rules to check directly, and creating a shop is the one document
- * an owner brings into existence themselves.
+ * reopening, toggling online joining, and the exclusive-queues toggle are
+ * single fields simple enough for the rules to check directly, and creating
+ * a shop is the one document an owner brings into existence themselves.
  */
 
-/** Pause, resume or open. The only queue field a client may write. */
+/**
+ * Reopen a closed queue. Closing itself always goes through `closeQueue`
+ * (it needs to clear the waiting list and send a notice), so this is only
+ * ever called with `'open'`.
+ */
 export async function setQueueStatus(
   shopId: string,
   queueId: string,
   status: QueueStatus,
 ): Promise<void> {
   await track(updateDoc(doc(db, 'shops', shopId, 'queues', queueId), { status }));
+}
+
+/**
+ * Block or unblock self-service joining (the app and the monitor's scan
+ * code) — independent of `status`, and never touched automatically by
+ * anything. Never affects a staff-added walk-in.
+ */
+export async function setBlockOnline(
+  shopId: string,
+  queueId: string,
+  blockOnline: boolean,
+): Promise<void> {
+  await track(
+    updateDoc(doc(db, 'shops', shopId, 'queues', queueId), { blockOnline }),
+  );
 }
 
 export async function createShop(ownerUid: string, shop: Shop): Promise<void> {

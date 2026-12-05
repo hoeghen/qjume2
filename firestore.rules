@@ -30,8 +30,10 @@ service cloud.firestore {
             && exists(/databases/$(database)/documents/shops/$(shopId)/staff/$(request.auth.uid)));
     }
 
-    // The only queue field a client may write is `status` — pausing, resuming
-    // and reopening. Everything else goes through a Cloud Function:
+    // The only queue fields a client may write directly are `status`
+    // (opening and closing) and `blockOnline` (toggling self-service joining
+    // on or off, independent of status). Everything else goes through a
+    // Cloud Function:
     //
     //  - counters (waitingCount, lastPosition, …) are queue state that only
     //    joinQueue and callNext may move;
@@ -44,8 +46,12 @@ service cloud.firestore {
     }
 
     function validStatus() {
-      return request.resource.data.status in
-        ['open', 'drainMode', 'paused', 'unavailable', 'closed'];
+      return request.resource.data.status in ['open', 'closed'];
+    }
+
+    function changesOnlyBlockOnline() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(['blockOnline']);
     }
 
     // Shops and queues are publicly readable: customers discover queues before
@@ -118,10 +124,12 @@ service cloud.firestore {
         // counted in `createQueue`, and a client create would walk straight
         // past it. Invariant 5.
         allow create: if false;
-        // Pausing and reopening is running the counter, so staff may do it.
+        // Closing, reopening and toggling online joining are all running the
+        // counter, so staff may do them too.
         allow update: if canServe(shopId)
-          && changesOnlyStatus()
-          && validStatus();
+          && ((changesOnlyStatus() && validStatus())
+              || (changesOnlyBlockOnline()
+                  && request.resource.data.blockOnline is bool));
         allow delete: if isShopOwner(shopId);
 
         // ------------------------------------------------------------------

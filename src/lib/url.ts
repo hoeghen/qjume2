@@ -26,12 +26,12 @@ export function appUrl(path: string): string {
  * The URL a counter QR code carries.
  *
  * `join=1` opens the join form rather than the queue's detail page — someone
- * holding a phone up to a code has already decided. `at=counter` says the scan
- * happened in the shop, which is what lets a queue in `drainMode` still take
- * them: it has stopped accepting remote joiners, not the person at the till.
- * Both codes — the printed one and the monitor's — are the same URL, so there
- * is one string to get right.
+ * holding a phone up to a code has already decided. A scan is self-service
+ * joining exactly like the app, so it is gated by `blockOnline` the same way
+ * — there is no exception for standing in front of the screen. Both codes —
+ * the printed one and the monitor's — are the same URL, so there is one
+ * string to get right.
  */
 export function counterJoinUrl(shopId: string, queueId: string): string {
-  return appUrl(`q/${shopId}/${queueId}?join=1&at=counter`);
+  return appUrl(`q/${shopId}/${queueId}?join=1`);
 }

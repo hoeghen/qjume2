@@ -75,11 +75,11 @@ export async function performAddWalkIn(
     const queue = queueSnap.data() as Queue | undefined;
     if (!queue) throw fail('not-found', 'queue-not-found', 'Queue not found.');
 
-    // A draining queue still admits walk-ins. Drain stops *remote* joiners:
-    // someone standing at the counter while the shop finishes up can still be
-    // added by staff, which is a judgement the person behind the till is
-    // making in the moment. `joinQueue` remains open-only.
-    if (queue.status !== 'open' && queue.status !== 'drainMode') {
+    // Deliberately no `blockOnline` check here: that toggle stops only
+    // self-service joining (the app, the monitor's scan code). Adding a
+    // walk-in is a staff judgement call, made in the moment, person by
+    // person — it is never gated by anything but the queue being open at all.
+    if (queue.status !== 'open') {
       throw fail(
         'failed-precondition',
         'queue-not-accepting',

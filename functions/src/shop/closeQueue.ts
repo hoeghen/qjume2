@@ -12,16 +12,16 @@ import type { Channels } from '../notifications/channels.js';
 import type { Queue, Shop, Ticket } from '../../../src/types/index.js';
 
 /**
- * `drain` stops new joiners and keeps serving those already waiting.
- * `hard` clears the queue outright. The owner chooses at runtime, when they
- * can see how many people are still waiting. See PRD 5.6.
+ * Close a queue outright: clears everyone still waiting and lets them know,
+ * then shuts the queue. There is no non-destructive variant — staff who want
+ * to stop new joiners without turning anyone away reach for `blockOnline`
+ * (`setBlockOnline` / the rules' `changesOnlyBlockOnline`) instead, which
+ * leaves the queue `open` and the waiting list untouched. See CLAUDE.md
+ * invariant 4.
  */
-export type CloseMode = 'drain' | 'hard';
-
 export interface CloseQueueRequest {
   shopId: string;
   queueId: string;
-  mode: CloseMode;
 }
 
 export interface CloseQueueResult {
@@ -39,12 +39,12 @@ export async function performCloseQueue(
   /** Overridden by tests so nothing is actually sent. */
   channels: Channels = channelsFromEnv(),
 ): Promise<CloseQueueResult> {
-  const { shopId, queueId, mode } = input;
-  if (!shopId || !queueId || (mode !== 'drain' && mode !== 'hard')) {
+  const { shopId, queueId } = input;
+  if (!shopId || !queueId) {
     throw fail(
       'invalid-argument',
       'queue-not-found',
-      'shopId, queueId and a mode of "drain" or "hard" are required.',
+      'shopId and queueId are required.',
     );
   }
 
@@ -65,12 +65,6 @@ export async function performCloseQueue(
     if (!shop) throw fail('not-found', 'shop-not-found', 'Shop not found.');
     if (!queueSnap.exists) {
       throw fail('not-found', 'queue-not-found', 'Queue not found.');
-    }
-
-    if (mode === 'drain') {
-      // Still open to those already holding a ticket, shut to newcomers.
-      tx.update(queueRef, { status: 'drainMode' });
-      return { clearedCount: 0, cleared: [] as string[], shopName: shop.name };
     }
 
     const waiting = await tx.get(

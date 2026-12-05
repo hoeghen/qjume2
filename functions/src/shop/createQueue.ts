@@ -135,6 +135,7 @@ export async function performCreateQueue(
       noShowPenalty: input.noShowPenalty,
       // A new queue is closed until the owner opens it deliberately.
       status: 'closed',
+      blockOnline: false,
       schedule: input.schedule ?? null,
       currentNumber: 0,
       lastIssuedNumber: 0,
