@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { addWalkIn, messageOf } from '../../../lib/functions.js';
 import { useT } from '../../../lib/i18n/LanguageContext.js';
+import { Spinner } from '../../../components/Spinner.js';
 
 interface Props {
   shopId: string;
@@ -50,7 +51,7 @@ export function WalkInDialog({ shopId, queueId, onClose }: Props) {
           />
           <div className="row">
             <button type="submit" disabled={busy}>
-              {t('shop.walkIn.addToQueue')}
+              {busy && <Spinner />} {t('shop.walkIn.addToQueue')}
             </button>
             <button type="button" className="secondary" onClick={onClose}>
               {t('common.cancel')}

@@ -85,9 +85,20 @@ export function ServingScreen({
       return id ? { id, label: '' } : null;
     },
   );
-  const [busy, setBusy] = useState(false);
+  // Which outcome is mid-request, so the spinner lands on the button
+  // actually tapped rather than on both Call-next and Not-here at once.
+  const [busyOutcome, setBusyOutcome] = useState<'served' | 'noShow' | null>(null);
+  const busy = busyOutcome !== null;
   const [error, setError] = useState<string | null>(null);
-  const [servingBusy, setServingBusy] = useState(false);
+  // Several till-level actions (stop/start serving, reset the service time,
+  // leave the till) share one disabled-while-any-of-them-run gate, but each
+  // needs its own spinner, not all four lighting up for one tap.
+  const [servingAction, setServingAction] = useState<
+    'stop' | 'start' | 'reset' | 'leave' | null
+  >(null);
+  const servingBusy = servingAction !== null;
+  const [reopening, setReopening] = useState(false);
+  const [togglingBlockOnline, setTogglingBlockOnline] = useState(false);
   const [showWalkIn, setShowWalkIn] = useState(false);
   const [showClose, setShowClose] = useState(false);
   const [showQr, setShowQr] = useState(false);
@@ -265,7 +276,7 @@ export function ServingScreen({
       return;
     }
 
-    setBusy(true);
+    setBusyOutcome(outcome);
     setError(null);
     void (async () => {
       try {
@@ -279,7 +290,7 @@ export function ServingScreen({
         if (tillIsGone(e)) tillGone();
         else setError(messageOf(e));
       } finally {
-        setBusy(false);
+        setBusyOutcome(null);
       }
     })();
   }
@@ -288,22 +299,28 @@ export function ServingScreen({
   // client — closing itself always goes through `closeQueue` (it has to
   // clear the waiting list and send a notice).
   async function reopen() {
+    setReopening(true);
     setError(null);
     try {
       await setQueueStatus(shopId, queueId, 'open');
     } catch (e) {
       setError(messageOf(e));
+    } finally {
+      setReopening(false);
     }
   }
 
   // Independent of `status`, non-destructive and instantly reversible —
   // no confirmation needed either way. Never affects a staff-added walk-in.
   async function toggleBlockOnline() {
+    setTogglingBlockOnline(true);
     setError(null);
     try {
       await setBlockOnline(shopId, queueId, !q.blockOnline);
     } catch (e) {
       setError(messageOf(e));
+    } finally {
+      setTogglingBlockOnline(false);
     }
   }
 
@@ -313,28 +330,28 @@ export function ServingScreen({
   // only this tap, or hours of silence, changes it.
   async function stopServingNow() {
     if (!station) return;
-    setServingBusy(true);
+    setServingAction('stop');
     setError(null);
     try {
       await stopServing({ shopId, queueId, stationId: station.id });
     } catch (e) {
       setError(messageOf(e));
     } finally {
-      setServingBusy(false);
+      setServingAction(null);
     }
   }
 
   // Back to the owner's own service time; learning starts over from the
   // next completion.
   async function resetServiceTimeNow() {
-    setServingBusy(true);
+    setServingAction('reset');
     setError(null);
     try {
       await resetServiceTime({ shopId, queueId });
     } catch (e) {
       setError(messageOf(e));
     } finally {
-      setServingBusy(false);
+      setServingAction(null);
     }
   }
 
@@ -343,7 +360,7 @@ export function ServingScreen({
   // the page is reloaded.
   async function startServingNow() {
     if (!station) return;
-    setServingBusy(true);
+    setServingAction('start');
     setError(null);
     try {
       await startServing({ shopId, queueId, stationId: station.id });
@@ -351,7 +368,7 @@ export function ServingScreen({
       if (tillIsGone(e)) tillGone();
       else setError(messageOf(e));
     } finally {
-      setServingBusy(false);
+      setServingAction(null);
     }
   }
 
@@ -360,7 +377,7 @@ export function ServingScreen({
   // screen does not remount, so without that the new till never would.
   async function leaveStation(finishCurrent: boolean) {
     if (!station) return;
-    setServingBusy(true);
+    setServingAction('leave');
     setSwitchError(null);
     try {
       if (finishCurrent) {
@@ -369,7 +386,7 @@ export function ServingScreen({
     } catch (e) {
       // The customer is still at this till; switching now would strand them.
       setSwitchError(messageOf(e));
-      setServingBusy(false);
+      setServingAction(null);
       return;
     }
     if (iAmServing) {
@@ -382,7 +399,7 @@ export function ServingScreen({
     );
     claimed.current = null;
     seen.current = null;
-    setServingBusy(false);
+    setServingAction(null);
     setConfirmSwitch(false);
     startAttempted.current = false;
     rememberStation(shopId, queueId, null);
@@ -429,7 +446,7 @@ export function ServingScreen({
             disabled={servingBusy}
             onClick={() => void stopServingNow()}
           >
-            {t('shop.serving.stopServing')}
+            {servingAction === 'stop' && <Spinner />} {t('shop.serving.stopServing')}
           </button>
         </div>
       ) : (
@@ -444,7 +461,7 @@ export function ServingScreen({
               disabled={servingBusy || !offline.online}
               onClick={() => void startServingNow()}
             >
-              {t('shop.serving.startServing')}
+              {servingAction === 'start' && <Spinner />} {t('shop.serving.startServing')}
             </button>
           </div>
         )
@@ -488,7 +505,7 @@ export function ServingScreen({
                   title={t('shop.serving.resetServiceTimeTitle')}
                   onClick={() => void resetServiceTimeNow()}
                 >
-                  {t('shop.serving.resetServiceTime')}
+                  {servingAction === 'reset' && <Spinner />} {t('shop.serving.resetServiceTime')}
                 </button>
               </>
             )}{' '}
@@ -529,6 +546,7 @@ export function ServingScreen({
           disabled={busy}
           onClick={() => advance('served')}
         >
+          {busyOutcome === 'served' && <Spinner />}{' '}
           {currentName ? t('shop.serving.doneNext') : t('shop.serving.callNext')}
         </button>
         <button
@@ -537,7 +555,7 @@ export function ServingScreen({
           disabled={busy || !currentName}
           onClick={() => advance('noShow')}
         >
-          {t('shop.serving.notHere')}
+          {busyOutcome === 'noShow' && <Spinner />} {t('shop.serving.notHere')}
         </button>
       </div>
 
@@ -580,8 +598,10 @@ export function ServingScreen({
           <button
             type="button"
             className="secondary"
+            disabled={togglingBlockOnline}
             onClick={() => void toggleBlockOnline()}
           >
+            {togglingBlockOnline && <Spinner />}{' '}
             {t(q.blockOnline ? 'shop.serving.unblockOnline' : 'shop.serving.blockOnline')}
           </button>
         )}
@@ -598,8 +618,8 @@ export function ServingScreen({
           {t('shop.serving.addWalkIn')}
         </button>
         {q.status === 'closed' ? (
-          <button type="button" onClick={() => void reopen()}>
-            {t('shop.serving.openQueue')}
+          <button type="button" disabled={reopening} onClick={() => void reopen()}>
+            {reopening && <Spinner />} {t('shop.serving.openQueue')}
           </button>
         ) : (
           <button
@@ -632,7 +652,7 @@ export function ServingScreen({
             }
           }}
         >
-          {t('shop.serving.changeStation')}
+          {servingAction === 'leave' && !confirmSwitch && <Spinner />} {t('shop.serving.changeStation')}
         </button>
       </footer>
 

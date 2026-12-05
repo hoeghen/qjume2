@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { adminDeleteQueue, deleteQueue, messageOf } from '../../../lib/functions.js';
 import { useT } from '../../../lib/i18n/LanguageContext.js';
+import { Spinner } from '../../../components/Spinner.js';
 
 interface Props {
   shopId: string;
@@ -69,7 +70,7 @@ export function DeleteQueueDialog({
             disabled={busy || !matches}
             onClick={run}
           >
-            {t('shop.deleteQueue.deletePermanently')}
+            {busy && <Spinner />} {t('shop.deleteQueue.deletePermanently')}
           </button>
           <button type="button" className="secondary" onClick={onClose}>
             {t('common.cancel')}

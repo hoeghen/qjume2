@@ -26,7 +26,13 @@ export function Billing() {
   const navigate = useNavigate();
   const shop = useDoc(shopDoc(shopId));
 
-  const [busy, setBusy] = useState(false);
+  // 'portal', 'subscribe' or 'cancel' — the view-invoices link, the two
+  // plan-change buttons and the completeCheckout effect below all share one
+  // disabled-while-busy gate, but each needs its own spinner.
+  const [action, setAction] = useState<'portal' | 'subscribe' | 'cancel' | 'return' | null>(
+    null,
+  );
+  const busy = action !== null;
   // Subscribing needs the terms ticked; the server checks it too.
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +47,7 @@ export function Billing() {
   const cancelling = !!session && (session.startsWith('cancelled_') || session.includes('_free_'));
   useEffect(() => {
     if (!session) return;
-    setBusy(true);
+    setAction('return');
     setError(null);
     completeCheckout({ sessionId: session })
       .then(({ plan }) => {
@@ -51,7 +57,7 @@ export function Billing() {
         navigate('/shop/billing', { replace: true });
       })
       .catch((e: unknown) => setError(messageOf(e)))
-      .finally(() => setBusy(false));
+      .finally(() => setAction(null));
   }, [session, navigate]);
 
   if (shop.loading) return <p className="panel">{t('common.loading')}</p>;
@@ -82,7 +88,7 @@ export function Billing() {
   const paid = shop.data.plan === 'paid';
 
   function changePlan(plan: 'free' | 'paid') {
-    setBusy(true);
+    setAction(plan === 'paid' ? 'subscribe' : 'cancel');
     setError(null);
     void (async () => {
       try {
@@ -100,17 +106,17 @@ export function Billing() {
           window.location.assign(url);
         } else {
           navigate(url.replace('/shop/billing/return', '/shop/billing'));
-          setBusy(false);
+          setAction(null);
         }
       } catch (e) {
         setError(messageOf(e));
-        setBusy(false);
+        setAction(null);
       }
     })();
   }
 
   function openPortal() {
-    setBusy(true);
+    setAction('portal');
     setError(null);
     void (async () => {
       try {
@@ -118,7 +124,7 @@ export function Billing() {
         window.location.assign(url);
       } catch (e) {
         setError(messageOf(e));
-        setBusy(false);
+        setAction(null);
       }
     })();
   }
@@ -156,7 +162,7 @@ export function Billing() {
           for a shop that has never checked out. */}
       {shop.data.stripeCustomerId && (
         <button type="button" className="link" disabled={busy} onClick={openPortal}>
-          {t('shop.billing.viewInvoices')}
+          {action === 'portal' && <Spinner />} {t('shop.billing.viewInvoices')}
         </button>
       )}
 
@@ -199,6 +205,7 @@ export function Billing() {
               disabled={busy || !acceptedTerms}
               onClick={() => changePlan('paid')}
             >
+              {action === 'subscribe' && <Spinner />}{' '}
               {t('shop.billing.subscribe', { price: SUBSCRIPTION_PRICE_DKK })}
             </button>
           </div>
@@ -215,7 +222,7 @@ export function Billing() {
             disabled={busy}
             onClick={() => changePlan('free')}
           >
-            {t('shop.billing.moveToFree')}
+            {action === 'cancel' && <Spinner />} {t('shop.billing.moveToFree')}
           </button>
         </>
       )}

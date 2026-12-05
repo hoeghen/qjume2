@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { LocalizedLink } from '../../lib/i18n/LocalizedLink.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
+import { Spinner } from '../../components/Spinner.js';
 
 declare global {
   interface Window {
@@ -67,7 +68,7 @@ export function ShopWelcome({
       <p className="muted">{t('shop.created.body')}</p>
       <div className="business-welcome-actions">
         <button type="button" disabled={disabled} onClick={onContinue}>
-          {t('shop.created.continue')}
+          {disabled && <Spinner />} {t('shop.created.continue')}
         </button>
         <LocalizedLink className="button secondary" to="/intro">
           {t('shop.welcome.video')}

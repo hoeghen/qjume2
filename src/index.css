@@ -243,6 +243,9 @@ button, .button {
   text-align: center;
   /* Comfortable for a thumb on a counter tablet. */
   min-height: 48px;
+  /* Only visible with two children (a conditional Spinner beside the
+     label) — a lone label is unaffected. */
+  gap: 8px;
 }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 button.secondary, .button.secondary {
