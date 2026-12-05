@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { createShop } from '../../lib/firestore/writes.js';
+import { createShop, setQueueStatus } from '../../lib/firestore/writes.js';
 import { createQueue, messageOf } from '../../lib/functions.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
 import { AddressField } from '../../components/AddressField.js';
@@ -50,12 +50,19 @@ export function CreateShop({ ownerUid }: { ownerUid: string }) {
         // never shows anywhere (see QueueForm's own nameOptionalHint), and
         // the owner can rename it later if a second queue makes a name
         // actually mean something.
-        await createQueue({
+        const { queueId } = await createQueue({
           shopId: ownerUid,
           name: '',
           address,
           ...QUEUE_DEFAULTS,
         });
+        // createQueue always seeds a new queue closed — right for a queue
+        // an owner is still configuring (QueueForm's "add another queue"),
+        // wrong here: submitting this very form is already the owner's
+        // deliberate "set this up now", and ShopWelcome sends them straight
+        // to the serve screen right after — it should not say "closed" the
+        // moment they land on it.
+        await setQueueStatus(ownerUid, queueId, 'open');
       } catch (e) {
         setError(messageOf(e));
       } finally {

@@ -16,7 +16,10 @@ interface Props {
   shopId: string;
   queueId: string;
   stationId: string | null;
-  /** Take the only open station without asking. Off after "Change station". */
+  /**
+   * Take the only open station without asking, or create the first one if
+   * there are none yet. Off after "Change station".
+   */
   autoPick?: boolean;
   /** Why the picker is showing, when nobody asked for it. */
   notice?: string | null;
@@ -28,7 +31,10 @@ interface Props {
  * is told where to go ("Marta, Till 2").
  *
  * With exactly one station already open it is taken without asking — a
- * question with only one possible answer is not worth a tap.
+ * question with only one possible answer is not worth a tap. With none at
+ * all (a brand new queue) the first is created and claimed the same way,
+ * same as tapping "Open the first" by hand — there is nothing to choose
+ * between yet either.
  */
 export function StationPicker({
   shopId,
@@ -56,14 +62,18 @@ export function StationPicker({
     s.queueId !== queueId && s.currentTicketId != null;
 
   // Exactly one already open: take it rather than making staff choose from a
-  // list of one. `busy` guards against re-firing while a claim is in flight.
-  // Never auto-triggers a takeover — that always asks first.
+  // list of one. None at all: create and claim the first one the same way —
+  // a brand new queue has no till to pick between either. `busy` guards
+  // against re-firing while a claim is in flight. Never auto-triggers a
+  // takeover — that always asks first.
   useEffect(() => {
     if (!autoPick || stationId || !stations || busy) return;
     if (stations.length === 1) {
       const only = stations[0];
       if (only && !busyElsewhereWithCustomer(only)) onPick(only.id, only.label);
+      return;
     }
+    if (stations.length === 0) void claim();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoPick, stationId, stations, busy, onPick, queueId]);
 

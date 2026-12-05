@@ -41,9 +41,12 @@ export function forgetJustCreated(): void {
  */
 export function ShopWelcome({
   shopName,
+  disabled = false,
   onContinue,
 }: {
   shopName: string;
+  /** True until the solo queue created alongside the shop has shown up — see ShopHome. */
+  disabled?: boolean;
   onContinue: () => void;
 }) {
   const { t } = useT();
@@ -63,7 +66,7 @@ export function ShopWelcome({
       <h1>{t('shop.created.title', { name: shopName })}</h1>
       <p className="muted">{t('shop.created.body')}</p>
       <div className="business-welcome-actions">
-        <button type="button" onClick={onContinue}>
+        <button type="button" disabled={disabled} onClick={onContinue}>
           {t('shop.created.continue')}
         </button>
         <LocalizedLink className="button secondary" to="/intro">
