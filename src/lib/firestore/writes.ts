@@ -15,9 +15,11 @@ import type { QueueStatus, Shop, ShopOwner } from '../../types/index.js';
  */
 
 /**
- * Reopen a closed queue. Closing itself always goes through `closeQueue`
- * (it needs to clear the waiting list and send a notice), so this is only
- * ever called with `'open'`.
+ * Open a queue — reopening a closed one, or opening the one `createQueue`
+ * always seeds closed right after a brand new shop's own creation (see
+ * CreateShop). Closing itself always goes through `closeQueue` (it needs to
+ * clear the waiting list and send a notice), so this is only ever called
+ * with `'open'`.
  */
 export async function setQueueStatus(
   shopId: string,
