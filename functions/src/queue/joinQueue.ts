@@ -27,16 +27,6 @@ export interface JoinQueueRequest {
   phone?: string;
   /** The language the customer joined in; notifications are written in it. */
   locale?: string;
-  /**
-   * Set when the join came from the QR code on the in-shop monitor, so the
-   * person is standing in front of it.
-   *
-   * The code is static and unauthenticated, so this is a claim rather than
-   * proof — someone could photograph it and join from home. That is accepted:
-   * the only thing it unlocks is joining a draining queue, which a member of
-   * staff could do for them anyway by adding them as a walk-in.
-   */
-  atCounter?: boolean;
 }
 
 export interface JoinQueueResult {
@@ -44,18 +34,6 @@ export interface JoinQueueResult {
   number: number;
   /** Shown to the customer once. Only its hash is stored. */
   resumeCode: string;
-}
-
-/**
- * An open queue takes anyone. A draining one takes only those already there.
- *
- * That is the same asymmetry as `addWalkIn`: drain mode stops *remote*
- * joiners, not someone standing at the counter. `unavailable` refuses both —
- * the shop's device is offline and could not be told either way.
- */
-function acceptsJoiners(queue: Queue, atCounter: boolean): boolean {
-  if (queue.status === 'open') return true;
-  return atCounter && queue.status === 'drainMode';
 }
 
 /**
@@ -72,7 +50,6 @@ export async function performJoinQueue(
 ): Promise<JoinQueueResult> {
   {
     const { shopId, queueId, displayName, email, phone } = input;
-    const atCounter = input.atCounter === true;
 
     const trimmedName = displayName?.trim();
     if (!shopId || !queueId || !trimmedName) {
@@ -125,13 +102,15 @@ export async function performJoinQueue(
         );
       }
 
-      if (!acceptsJoiners(queue, atCounter)) {
+      // Self-service joining — the app and the monitor's scan code alike,
+      // since nobody on staff is involved in either decision. `blockOnline`
+      // never affects a staff-added walk-in (`addWalkIn.ts` has no such
+      // check at all); staff keep deciding those case by case.
+      if (queue.status !== 'open' || queue.blockOnline) {
         throw fail(
           'failed-precondition',
           'queue-not-accepting',
-          queue.status === 'unavailable'
-            ? 'This queue is temporarily unavailable.'
-            : 'This queue is not accepting new joiners.',
+          'This queue is not accepting new joiners.',
         );
       }
 

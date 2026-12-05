@@ -18,12 +18,12 @@ export function CloseDialog({ shopId, queueId, waitingCount, onClose }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  function run(mode: 'drain' | 'hard') {
+  function run() {
     setBusy(true);
     setError(null);
     void (async () => {
       try {
-        await closeQueue({ shopId, queueId, mode });
+        await closeQueue({ shopId, queueId });
         onClose();
       } catch (e) {
         setError(messageOf(e));
@@ -43,16 +43,8 @@ export function CloseDialog({ shopId, queueId, waitingCount, onClose }: Props) {
         </p>
 
         <div className="stack">
-          <button type="button" disabled={busy} onClick={() => run('drain')}>
-            {t('shop.closeDialog.drainAction')}
-          </button>
-          <button
-            type="button"
-            className="danger"
-            disabled={busy}
-            onClick={() => run('hard')}
-          >
-            {t('shop.closeDialog.hardAction')}
+          <button type="button" className="danger" disabled={busy} onClick={run}>
+            {t('shop.closeDialog.confirmAction')}
           </button>
           <button type="button" className="secondary" onClick={onClose}>
             {t('common.cancel')}

@@ -384,7 +384,7 @@ describe('closeQueue', () => {
       { shopId: fx.shopId, queueId: fx.queueId, displayName: `Customer ${n}` },
     );
 
-  it('drains without turning anyone away', async () => {
+  it('clears the queue on close', async () => {
     const fx = await seedQueue();
     await join(fx, 1);
     await join(fx, 2);
@@ -392,45 +392,6 @@ describe('closeQueue', () => {
     const result = await performCloseQueue(testDb, OWNER_UID, {
       shopId: fx.shopId,
       queueId: fx.queueId,
-      mode: 'drain',
-    });
-
-    expect(result.clearedCount).toBe(0);
-    const queue = await getQueue(fx);
-    expect(queue.status).toBe('drainMode');
-    // Everyone already waiting keeps their place.
-    expect(queue.waitingCount).toBe(2);
-    expect(await waitingOrder(fx)).toHaveLength(2);
-  });
-
-  it('refuses remote joiners once draining, but not walk-ins', async () => {
-    const fx = await seedQueue();
-    await join(fx, 1);
-    await performCloseQueue(testDb, OWNER_UID, {
-      shopId: fx.shopId,
-      queueId: fx.queueId,
-      mode: 'drain',
-    });
-
-    await expect(join(fx, 2)).rejects.toThrow(/not accepting/i);
-    await expect(
-      performAddWalkIn(testDb, OWNER_UID, {
-        shopId: fx.shopId,
-        queueId: fx.queueId,
-        displayName: 'At the counter',
-      }),
-    ).resolves.toHaveProperty('ticketId');
-  });
-
-  it('clears the queue on a hard close', async () => {
-    const fx = await seedQueue();
-    await join(fx, 1);
-    await join(fx, 2);
-
-    const result = await performCloseQueue(testDb, OWNER_UID, {
-      shopId: fx.shopId,
-      queueId: fx.queueId,
-      mode: 'hard',
     });
 
     expect(result.clearedCount).toBe(2);
@@ -440,13 +401,24 @@ describe('closeQueue', () => {
     expect(await waitingOrder(fx)).toEqual([]);
   });
 
+  it('walk-ins still go through while online joining is blocked', async () => {
+    const fx = await seedQueue({}, { blockOnline: true });
+    await expect(join(fx, 1)).rejects.toThrow(/not accepting/i);
+    await expect(
+      performAddWalkIn(testDb, OWNER_UID, {
+        shopId: fx.shopId,
+        queueId: fx.queueId,
+        displayName: 'At the counter',
+      }),
+    ).resolves.toHaveProperty('ticketId');
+  });
+
   it('rejects a non-owner', async () => {
     const fx = await seedQueue();
     await expect(
       performCloseQueue(testDb, 'someone-else', {
         shopId: fx.shopId,
         queueId: fx.queueId,
-        mode: 'hard',
       }),
     ).rejects.toThrow(/not serving this shop/i);
   });
@@ -497,9 +469,10 @@ describe('addWalkIn', () => {
     expect(contact.resumeCode).toBe(walkIn.resumeCode);
   });
 
-  it('still admits a walk-in while the queue is draining', async () => {
-    // Drain stops remote joiners; someone at the counter can still be added.
-    const fx = await seedQueue({}, { status: 'drainMode' });
+  it('still admits a walk-in while online joining is blocked', async () => {
+    // blockOnline stops remote joiners; someone at the counter can still be
+    // added — never gated by it at all.
+    const fx = await seedQueue({}, { status: 'open', blockOnline: true });
     await expect(
       performAddWalkIn(testDb, OWNER_UID, {
         shopId: fx.shopId,
@@ -510,19 +483,16 @@ describe('addWalkIn', () => {
     expect(await waitingOrder(fx)).toEqual(['Late arrival']);
   });
 
-  it.each(['paused', 'closed', 'unavailable'] as const)(
-    'refuses a walk-in while %s',
-    async (status) => {
-      const fx = await seedQueue({}, { status });
-      await expect(
-        performAddWalkIn(testDb, OWNER_UID, {
-          shopId: fx.shopId,
-          queueId: fx.queueId,
-          displayName: 'Walk-in',
-        }),
-      ).rejects.toThrow(/not accepting/i);
-    },
-  );
+  it('refuses a walk-in once closed', async () => {
+    const fx = await seedQueue({}, { status: 'closed' });
+    await expect(
+      performAddWalkIn(testDb, OWNER_UID, {
+        shopId: fx.shopId,
+        queueId: fx.queueId,
+        displayName: 'Walk-in',
+      }),
+    ).rejects.toThrow(/not accepting/i);
+  });
 
   it('rejects a non-owner', async () => {
     const fx = await seedQueue();

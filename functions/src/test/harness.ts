@@ -53,6 +53,7 @@ export function makeQueue(overrides: Partial<Queue> = {}): Queue {
     avgServiceTimeSeconds: 300,
     noShowPenalty: 'back',
     status: 'open',
+    blockOnline: false,
     schedule: null,
     currentNumber: 0,
     lastIssuedNumber: 0,

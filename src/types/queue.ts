@@ -32,16 +32,12 @@ export const QUEUE_DEFAULTS = {
 };
 
 /**
- * `unavailable` is set by the server when the shop's heartbeat drops. The queue
- * stays open and keeps serving from the shop device's cache, but takes no new
- * joiners. See CLAUDE.md invariant 4.
+ * Two states, changed only by an explicit action — never automatically, and
+ * never by a staffing gap. `open` never auto-closes; `closed` never
+ * auto-reopens. See CLAUDE.md invariant 4. See `Queue.blockOnline` for the
+ * separate, non-destructive control that sits alongside this.
  */
-export type QueueStatus =
-  | 'open'
-  | 'drainMode'
-  | 'paused'
-  | 'unavailable'
-  | 'closed';
+export type QueueStatus = 'open' | 'closed';
 
 export interface QueueSchedule {
   opensAt: string;
@@ -102,6 +98,16 @@ export interface Queue {
   avgServiceTimeSeconds: number;
   noShowPenalty: NoShowPenalty;
   status: QueueStatus;
+  /**
+   * A staff-flipped toggle, independent of `status`: blocks only
+   * self-service joining (the app, and the monitor's scan code — both are
+   * "online" in the sense that nobody on staff is involved in the decision).
+   * It never affects a staff-added walk-in, which is always the staff's own
+   * judgment call. Nothing ever flips this automatically — not closing, not
+   * reopening, not starting or stopping serving — only the owner/staff
+   * toggle in `ServingScreen.tsx`.
+   */
+  blockOnline: boolean;
   schedule: QueueSchedule | null;
 
   currentNumber: number;

@@ -1,0 +1,20 @@
+import { useT } from '../../../lib/i18n/LanguageContext.js';
+import type { QueueStatus } from '../../../types/index.js';
+
+/**
+ * A closed queue that nobody notices is worse than one left open: a customer
+ * could still be staring at a ticket number that is not coming. The state has
+ * to be impossible to miss from across a counter, which is why this is a
+ * full-width bar and not a chip.
+ */
+export function ClosedBanner({ status }: { status: QueueStatus }) {
+  const { t } = useT();
+  if (status !== 'closed') return null;
+
+  return (
+    <div className="status-banner status-closed" role="status">
+      <strong>{t('shop.closedBanner.label')}</strong>
+      <span>{t('shop.closedBanner.detail')}</span>
+    </div>
+  );
+}

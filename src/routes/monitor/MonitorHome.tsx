@@ -8,26 +8,8 @@ import { counterJoinUrl } from '../../lib/url.js';
 import { formatWaitCompact } from '../../lib/format.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
 import { tillLabel } from '../../lib/tills.js';
-import type { QueueStatus } from '../../types/index.js';
 
 const UPCOMING = 5;
-
-/**
- * Why a scan is allowed while a remote join is not.
- *
- * `drainMode` has stopped taking remote joiners, but this screen hangs on the
- * wall: whoever is scanning it is standing in the shop, which is the same
- * person staff would add by hand. Anything further down — paused, closed, or
- * the heartbeat gone — takes nobody, and the panel says so rather than showing
- * a code that leads to a refusal.
- */
-const SCANNABLE: QueueStatus[] = ['open', 'drainMode'];
-
-const CLOSED_TO_JOINERS_KEYS: Partial<Record<QueueStatus, string>> = {
-  paused: 'status.closedToJoiners.paused',
-  unavailable: 'status.closedToJoiners.unavailable',
-  closed: 'status.closedToJoiners.closed',
-};
 
 /**
  * The screen on the wall.
@@ -85,9 +67,13 @@ export function MonitorHome() {
     .map((s) => ({ ...s, name: tillLabel(s.label, locale) }))
     .sort((a, b) => a.name.localeCompare(b.name, locale, { numeric: true }));
 
-  const status = queue.data.status;
-  const scannable = SCANNABLE.includes(status);
-  const closedReasonKey = CLOSED_TO_JOINERS_KEYS[status];
+  const q = queue.data;
+  // A scan is self-service joining, exactly like the app — gated by
+  // `blockOnline` the same way, with no exception for standing in front of
+  // the screen. A closed queue hides the code outright; a merely blocked one
+  // keeps it visible with a red mark, so it's obvious why nothing happens.
+  const closed = q.status === 'closed';
+  const blocked = !closed && q.blockOnline;
   // The owner's own estimate until real completions replace it — the same
   // figure every wait estimate is built from.
   const serviceTime = serviceTimeSeconds(queue.data);
@@ -153,20 +139,23 @@ export function MonitorHome() {
 
         <aside className="monitor-join">
           <h2>{t('monitor.scanToJoin')}</h2>
-          {scannable ? (
+          {closed ? (
+            <p className="monitor-join-hint">{t('status.closedToJoiners.closed')}</p>
+          ) : (
             <>
-              <div className="monitor-qr-card">
+              <div
+                className={`monitor-qr-card${blocked ? ' monitor-scan-blocked' : ''}`}
+                data-blocked-label={blocked ? t('monitor.scanBlocked') : undefined}
+              >
                 <JoinQr
                   url={counterJoinUrl(shopId, queueId)}
                   className="monitor-qr"
                 />
               </div>
-              <p className="monitor-join-hint">{t('monitor.scanHint')}</p>
+              <p className="monitor-join-hint">
+                {blocked ? t('status.note.blockedOnline') : t('monitor.scanHint')}
+              </p>
             </>
-          ) : (
-            <p className="monitor-join-hint">
-              {closedReasonKey ? t(closedReasonKey) : t('status.closedToJoiners.default')}
-            </p>
           )}
         </aside>
       </div>

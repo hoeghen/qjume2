@@ -124,7 +124,7 @@ export function AdminShopList() {
           <li key={s.id}>
             <div>
               <strong>{s.name}</strong>
-              <span className={`badge${s.plan === 'paid' ? ' status-drainMode' : ''}`}>
+              <span className={`badge${s.plan === 'paid' ? ' badge-plan-paid' : ''}`}>
                 {t(`admin.planLabel.${s.plan}`)}
               </span>
               {s.suspended && (

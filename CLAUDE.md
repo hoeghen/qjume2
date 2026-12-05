@@ -27,9 +27,16 @@ These are correctness requirements, not preferences.
 
 3. **Three no-shows removes a ticket.** Count is per ticket, per queue.
 
-4. **Offline shops stop accepting joiners.** When the heartbeat drops, the queue goes
-   `unavailable` — still open, no new tickets. The shop device keeps serving from cache
-   and syncs on reconnect.
+4. **A queue has exactly two states, `open` and `closed`, changed only by an explicit
+   action — never automatically.** A staffing gap (nobody currently at a till, a
+   break) never flips either one; `startServing`/`stopServing` touch only till state,
+   not the queue's. `closed` is the owner/staff's deliberate "we're done" action: it
+   clears the whole waiting list and notifies everyone on it, then shuts the queue.
+   Reopening is a trivial, unconditional direct write. Separately — and independent of
+   `status` — `blockOnline` is a non-destructive, instantly-reversible toggle that
+   blocks only self-service joining (the app and the monitor's scan code); it never
+   affects a staff-added walk-in, which is always the staff's own judgment call. See
+   decision 19.
 
 5. **The free plan's service count is enforced server-side**, not just hidden in the
    UI. `joinQueue` and `addWalkIn` refuse new customers once a free shop has used its
@@ -47,12 +54,15 @@ kept unedited.
    an OTP code would need a custom function and an email provider for no real
    gain. Phase 4 uses the same link flow for customers.
 
-2. **Drain mode still admits walk-ins.** PRD's glossary says drain "stops
+2. **Drain mode still admits walk-ins.** ~~PRD's glossary says drain "stops
    accepting new joiners"; that applies to remote joiners only. Staff can still
    add someone standing at the counter while the shop finishes up —
    `addWalkIn` accepts `open` and `drainMode`, `joinQueue` accepts `open`
    alone. Keep that asymmetry: it is the point of the decision, not an
-   oversight.
+   oversight.~~ **Superseded by decision 19**: there is no more `drainMode`
+   status, but the asymmetry itself survives as `blockOnline` — `addWalkIn`
+   is never gated by it at all (a walk-in is always the staff's own call),
+   while `joinQueue` refuses whenever it's set, same as it refuses `closed`.
 
 5. **Discovery is always ordered by distance, closest twenty, and nothing is
    bounded by distance.** `findNearest(centre, limit)` takes a count, not a
@@ -65,10 +75,12 @@ kept unedited.
    There is no sort control; `applyFilters` still supports the other sort keys
    and is still tested, the screen just never asks for them. Name order is the
    fallback for when the browser refuses a position, because then there is no
-   distance to order by. **Closed, paused and offline queues are out by
-   default** — someone on this screen wants somewhere to join now — and the
-   status control brings them back. `drainMode` stays in: it is still open,
-   just not to remote joiners.
+   distance to order by. **Closed queues are out by default** — someone on
+   this screen wants somewhere to join now — and the status control brings
+   them back. An open queue blocking online joins (`blockOnline`) still
+   counts as active: the shop is there and running, someone just can't join
+   remotely right now — the same way `drainMode` used to count as active
+   before decision 19.
 
 4. **Discovery rows show the wait and the waiting count.** PRD 4.1 keeps the
    list to shop name and address, with numbers behind the tap-through. The
@@ -76,20 +88,22 @@ kept unedited.
    wait — a sort key you cannot see is a poor trade. `DiscoveredQueue` already
    carries both, so this costs no extra read.
 
-6. **The monitor carries a join code, and a scan counts as being in the shop.**
-   The screen on the wall is where someone learns the wait, so it is where they
-   should be able to join — a large panel beside the live list, stacked under it
-   below 860px. The code is the same URL the counter's printed one carries,
-   built once by `counterJoinUrl`: `/q/:shop/:queue?join=1&at=counter`. The
-   `at=counter` flag is a claim about *place*, not a permission — it says the
-   join came from someone standing in the shop, which is the one thing
-   `drainMode` still accepts (decision 2 above). `joinQueue` reads it
-   server-side; it does not bypass paused, closed, offline, the plan cap or the
-   queue's max size, and the panel shows a reason instead of a code whenever
-   the queue takes nobody, so a scan never leads to a refusal. The code is
-   **static**: anyone can photograph it and join from the car park. That is
-   accepted — the cost of jumping the gun is standing in a queue you are not
-   at the front of, and a rotating code would break the printed one.
+6. **The monitor carries a join code.** The screen on the wall is where
+   someone learns the wait, so it is where they should be able to join — a
+   large panel beside the live list, stacked under it below 860px. The code
+   is the same URL the counter's printed one carries, built once by
+   `counterJoinUrl`: `/q/:shop/:queue?join=1`. A scan is self-service
+   joining exactly like the app — there is no exception for standing in
+   front of the screen (there used to be, for `drainMode`; decision 19
+   removed it along with the status itself). `joinQueue` gates it the same
+   way as every other join: `blockOnline` refuses it, and so does anything
+   else that already refused a join — suspension, the free-services cap,
+   the queue's max size. The monitor shows a red "Blocked" mark over its own
+   code when `blockOnline` is set, and hides the code entirely once the
+   queue is `closed`, so a scan never silently leads to a refusal. The code
+   is **static**: anyone can photograph it and join from the car park. That
+   is accepted — the cost of jumping the gun is standing in a queue you are
+   not at the front of, and a rotating code would break the printed one.
 
 7. **Six categories, not the PRD's eleven.** PRD 4.2 fixes a list of eleven.
    In practice a filter select is worth less the more of it someone has to
@@ -385,6 +399,37 @@ kept unedited.
     `stopServing` and `sweepAbandonedQueues`. Till *labels* still show
     whenever a queue has more than one station at all, staffed or not.
 
+19. **A queue has two states, plus one independent toggle — not five
+    states.** It used to be `open`, `drainMode`, `paused`, `unavailable` and
+    `closed`, each with its own trigger and its own join-gating rule. Working
+    through every one of them with the owner, interview-style, found that
+    most of the nuance either wasn't wanted or wasn't worth what it cost
+    everywhere the status was read. What's left:
+    - `QueueStatus` is `'open' | 'closed'`. Nothing changes it but an
+      explicit action — not a staffing gap, not the heartbeat (which no
+      longer drives anything; `nextStatusForServing` and `unavailable` are
+      both gone). `closed` is the owner/staff's deliberate "we're done": it
+      clears every waiting ticket and notifies them, then shuts the queue —
+      `closeQueue` keeps the shape of the old `hard` mode exactly; the old
+      `drain` mode (a non-destructive stop) is gone as a *status*, folded
+      into the toggle below instead. Reopening is a trivial, unconditional
+      `setQueueStatus(..., 'open')`.
+    - `Queue.blockOnline: boolean` is new: independent of `status`,
+      staff-toggled, non-destructive, instantly reversible either way. It
+      blocks only self-service joining — the app and the monitor's scan
+      code, both gated identically in `joinQueue` — and has no effect
+      whatsoever on `addWalkIn`, which carries no `blockOnline` check at
+      all: adding a walk-in is always the staff's own judgment call, person
+      by person. This is decision 2's old walk-in asymmetry, preserved, just
+      no longer tied to a named status.
+    - No more "Pause": there was no behavior left that `blockOnline` or an
+      unconditional reopen didn't already cover once `unavailable` stopped
+      auto-firing.
+    - The monitor shows a red "Blocked" mark over its own join code while
+      `blockOnline` is set (the code stays visible underneath, so it's clear
+      why scanning does nothing), and hides the code outright once `closed`.
+    Supersedes decision 2 and invariant 4's original heartbeat-based wording.
+
 ## Architecture notes
 
 **`/s/:shopId` is the public shop page**, listing every queue at one shop. It
@@ -568,8 +613,9 @@ plain data read by the page, `SEO_PAGES` and the static text). "Brancher" is
 a ☰ menu item; the owner asked that the landing page not carry a list of
 trades, so do not add one there. Each page is written for its own trade, not
 a template with the name swapped — near-identical pages are what Google
-discounts — and claims only what the app does (no booking, no SMS; "Lukker
-snart", not pause, is what stops new joiners while still serving).
+discounts — and claims only what the app does (no booking, no SMS; "block
+online joining", not a status change, is what stops new joiners while still
+serving — see decision 19).
 
 ## Emulator blind spot: indexes
 

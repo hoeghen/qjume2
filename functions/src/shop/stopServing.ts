@@ -4,7 +4,6 @@ import { db } from '../lib/admin.js';
 import { fail } from '../lib/errors.js';
 import { requireCaller } from '../lib/auth.js';
 import { requireServeAccess } from '../lib/access.js';
-import { nextStatusForServing } from '../../../src/lib/queue/presence.js';
 import type { Queue, Station } from '../../../src/types/index.js';
 
 export interface StopServingRequest {
@@ -16,10 +15,10 @@ export interface StopServingRequest {
 /**
  * Mark a station as no longer serving.
  *
- * The queue only goes `unavailable` once every station has stopped — one
- * till closing for a break must not turn away customers a second, still-open
- * till could serve. See `startServing` for why this is explicit rather than
- * tied to the tab or connection.
+ * Never touches the queue's `status` or `blockOnline` — the last till
+ * stopping for a break leaves the queue exactly as it was. See `startServing`
+ * for why this is explicit rather than tied to the tab or connection, and
+ * CLAUDE.md invariant 4 for why a staffing gap never changes status.
  */
 export async function performStopServing(
   firestore: Firestore,
@@ -72,8 +71,6 @@ export async function performStopServing(
     const queueUpdate: Record<string, unknown> = {
       servingStations: stillServingCount,
     };
-    const next = nextStatusForServing(queue.status, stillServingCount > 0);
-    if (next) queueUpdate['status'] = next;
     tx.update(queueRef, queueUpdate);
   });
 }

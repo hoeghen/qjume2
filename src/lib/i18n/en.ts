@@ -25,23 +25,14 @@ export const en = {
   /** Shared across every screen that shows a queue's status. */
   status: {
     badge: {
-      drainMode: 'Closing soon',
-      paused: 'Paused',
-      unavailable: 'Temporarily unavailable',
       closed: 'Closed',
     },
     note: {
-      drainMode: 'Closing soon — not taking anyone new.',
-      paused: 'Paused for a moment. Nobody is being called right now.',
-      unavailable:
-        'This shop is offline, so these numbers may be out of date and nobody new can join.',
       closed: 'Closed.',
+      blockedOnline: 'Not taking online joiners right now — ask at the counter.',
     },
     closedToJoiners: {
-      paused: 'Joining is paused right now.',
-      unavailable: 'Not taking new joiners at the moment.',
       closed: 'This queue is closed.',
-      default: 'Not taking new joiners.',
     },
   },
 
@@ -255,7 +246,6 @@ export const en = {
     alreadyServed: 'You have been served.',
     calledAnyMoment: 'You should be called any moment',
     peopleAhead: { one: '{count} person ahead of you', other: '{count} people ahead of you' },
-    offlineNotice: 'The shop is offline, so this may be out of date. Your place is safe.',
     missedCalls: 'You have missed {count} of 3 calls. After three, you lose your place.',
     leaveQueue: 'Leave the queue',
     place: 'You are number {n} in the queue',
@@ -320,14 +310,12 @@ export const en = {
     tillClosed: 'Closed',
     scanToJoin: 'Scan to join',
     scanHint: 'Point your camera at the code. You keep your place on your own phone and we tell you when you are near the front.',
+    scanBlocked: 'Blocked',
   },
 
   /** The full statuses a staff member sees, more detailed than a customer's badge. */
   shopQueueStatus: {
     open: 'Open',
-    drainMode: 'Closing — walk-ins only',
-    paused: 'Paused',
-    unavailable: 'Offline',
     closed: 'Closed',
   },
 
@@ -391,6 +379,7 @@ export const en = {
       tills: { one: '{count} till', other: '{count} tills' },
       openTills: { one: '{count} open', other: '{count} open' },
       noTills: 'No tills yet',
+      onlineBlocked: 'Online blocked',
     },
 
     settings: {
@@ -492,8 +481,8 @@ export const en = {
       notHere: 'Not here',
       alsoServing: 'Also serving',
       waitingHeading: 'Waiting',
-      resume: 'Resume',
-      pause: 'Pause',
+      blockOnline: 'Block online',
+      unblockOnline: 'Unblock online',
       addWalkIn: 'Add walk-in',
       openQueue: 'Open queue',
       close: 'Close',
@@ -529,26 +518,14 @@ export const en = {
       addToQueue: 'Add to queue',
     },
 
-    pauseBanner: {
-      paused: { label: 'Paused', detail: 'Nobody is being called. Customers can still see their place.' },
-      drainMode: {
-        label: 'Closing',
-        detail: 'Nobody new can join online. You can still add walk-ins at the counter.',
-      },
-      unavailable: {
-        label: 'Offline',
-        detail: 'Nobody is serving right now. Opening this screen starts serving and reopens it.',
-      },
-      closed: { label: 'Closed', detail: 'Open the queue to start taking joiners.' },
-    },
+    closedBanner: { label: 'Closed', detail: 'Open the queue to start taking joiners.' },
 
     closeDialog: {
       ariaLabel: 'Close the queue',
       title: 'Close the queue',
       nobodyWaiting: 'Nobody is waiting.',
       someWaiting: { one: '{count} person is still waiting.', other: '{count} people are still waiting.' },
-      drainAction: 'Stop online joiners, finish serving',
-      hardAction: 'Close now and clear the queue',
+      confirmAction: 'Close now and clear the queue',
     },
 
     upcomingList: {
@@ -739,7 +716,7 @@ export const en = {
       s5BodyAfter: ').',
 
       s6Heading: '6. Availability',
-      s6Body: 'We aim to keep the Service running but do not guarantee it will be uninterrupted or error-free. If a Shop’s connection drops, its Queue is marked unavailable to new joiners until it reconnects, and picks up service from where it left off — we are not responsible for a Shop’s own network or device failing.',
+      s6Body: 'We aim to keep the Service running but do not guarantee it will be uninterrupted or error-free. A Shop may close a Queue, or stop it taking new online joiners, at any time — we are not responsible for a Shop’s own decisions, network, or device failing.',
 
       s7Heading: '7. Disclaimers and liability',
       s7Body: 'The Service is provided “as is”, without warranties of any kind beyond those the law does not allow us to exclude. To the fullest extent permitted by law, Bitwork is not liable for indirect or consequential losses arising from use of the Service, including lost business or lost custom from a Queue being unavailable. Nothing in these Terms limits liability for death, personal injury, or fraud, where the law does not allow it to be limited.',

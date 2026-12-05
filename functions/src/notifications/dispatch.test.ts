@@ -248,7 +248,7 @@ describe('notices about a place changing', () => {
     expect(first.ticketId).toBeTruthy();
   });
 
-  it('apologises to everyone turned away by a hard close', async () => {
+  it('apologises to everyone turned away by closing', async () => {
     const fx = await seedQueue();
     await join(fx, 1, 'one@example.com');
     await join(fx, 2, 'two@example.com');
@@ -256,7 +256,7 @@ describe('notices about a place changing', () => {
     await performCloseQueue(
       testDb,
       OWNER_UID,
-      { shopId: fx.shopId, queueId: fx.queueId, mode: 'hard' },
+      { shopId: fx.shopId, queueId: fx.queueId },
       channels,
     );
 
@@ -266,20 +266,6 @@ describe('notices about a place changing', () => {
       'two@example.com',
     ]);
     expect(closed[0]!.body).toMatch(/visit us next time/i);
-  });
-
-  it('says nothing when a queue drains, since nobody is turned away', async () => {
-    const fx = await seedQueue();
-    await join(fx, 1, 'one@example.com');
-
-    await performCloseQueue(
-      testDb,
-      OWNER_UID,
-      { shopId: fx.shopId, queueId: fx.queueId, mode: 'drain' },
-      channels,
-    );
-
-    expect(sent.filter((n) => /queue closed/i.test(n.title))).toHaveLength(0);
   });
 });
 

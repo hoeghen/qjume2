@@ -63,6 +63,11 @@ export function QueueList({
               <span className={`badge status-${q.status}`}>
                 {t(`shopQueueStatus.${q.status}`)}
               </span>
+              {q.status === 'open' && q.blockOnline && (
+                <span className="badge badge-block-online">
+                  {t('shop.queueList.onlineBlocked')}
+                </span>
+              )}
               <p className="muted">
                 {t('shop.queueList.waitingAddress', { count: q.waitingCount, address: q.address })}
               </p>

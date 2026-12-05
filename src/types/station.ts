@@ -22,8 +22,7 @@ export interface Station {
    * ambient presence; but the asymmetry that matters is on the other side:
    * closing the tab or locking the phone never stops it. Only an explicit
    * "Stop serving" tap, or the abandoned-queue sweep giving up on it after a
-   * long silence, does. See `nextStatusForServing` in
-   * `src/lib/queue/presence.ts`.
+   * long silence, does.
    */
   serving: boolean;
   /**

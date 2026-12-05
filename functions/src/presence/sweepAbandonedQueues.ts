@@ -5,8 +5,8 @@ import { db } from '../lib/admin.js';
 import type { Queue, Station } from '../../../src/types/index.js';
 
 /**
- * How long an `open` queue may sit with nobody having tapped "Stop serving"
- * before the server gives up and assumes the device is simply gone — a dead
+ * How long a queue may sit with nobody having tapped "Stop serving" before
+ * the server gives up and assumes the device is simply gone — a dead
  * battery, a killed tab, a network that never comes back. There is no click
  * to observe in that case, which is exactly why this exists: `startServing`
  * and `stopServing` are the normal path, and this is the backstop for when
@@ -35,13 +35,15 @@ async function sweepCandidate(
       ]);
 
       const queue = queueSnap.data() as Queue | undefined;
-      if (!queue || queue.status !== 'open') return;
+      if (!queue) return;
       // Re-checked inside the transaction: a "Start serving" tap between the
       // query above and now must win over a stale read.
       const lastServedAt = queue.lastServedAt;
       if (lastServedAt !== null && lastServedAt >= cutoff) return;
 
-      tx.update(snap.ref, { status: 'unavailable', servingStations: 0 });
+      // Never touches `status` or `blockOnline` — only the stale till
+      // itself gets freed.
+      tx.update(snap.ref, { servingStations: 0 });
       for (const stationDoc of stationsSnap.docs) {
         const station = stationDoc.data() as Station;
         // Hours of silence: whatever device held a till is gone too, and a
@@ -74,12 +76,16 @@ async function sweepCandidate(
  * only exists because an event stopped arriving. A periodic sweep is the only
  * way to detect that at all.
  *
- * Two queries because Firestore cannot combine an equality filter with a
- * range filter on a different field into one that also matches a missing
- * comparison: a queue that was opened directly (its `lastServedAt` still
- * `null`, because no station has ever started serving it) would never match
- * `lastServedAt < cutoff`, since Firestore's range filters skip `null`
- * outright.
+ * Runs over every queue regardless of `status` — a closed queue's till can
+ * still be mid-service (someone already called before closing), so it's
+ * swept exactly like an open one; only the stale till gets freed, `status`
+ * is never written here.
+ *
+ * Two queries because Firestore cannot combine a range filter with a
+ * missing-value comparison on the same field into one: a queue that was
+ * opened directly (its `lastServedAt` still `null`, because no station has
+ * ever started serving it) would never match `lastServedAt < cutoff`, since
+ * Firestore's range filters skip `null` outright.
  *
  * `now` is a parameter rather than read internally so a test can simulate
  * four hours passing without an actual clock or a mocked global `Date`.
@@ -91,16 +97,8 @@ export async function performSweepAbandonedQueues(
   const cutoff = now - ABANDONED_QUEUE_MS;
 
   const [stale, neverServed] = await Promise.all([
-    firestore
-      .collectionGroup('queues')
-      .where('status', '==', 'open')
-      .where('lastServedAt', '<', cutoff)
-      .get(),
-    firestore
-      .collectionGroup('queues')
-      .where('status', '==', 'open')
-      .where('lastServedAt', '==', null)
-      .get(),
+    firestore.collectionGroup('queues').where('lastServedAt', '<', cutoff).get(),
+    firestore.collectionGroup('queues').where('lastServedAt', '==', null).get(),
   ]);
 
   const candidates = new Map(

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { queueDoc } from '../../lib/firestore/paths.js';
-import { setQueueStatus } from '../../lib/firestore/writes.js';
+import { setBlockOnline, setQueueStatus } from '../../lib/firestore/writes.js';
 import { useCollection, useDoc } from '../../lib/hooks/useFirestore.js';
 import {
   servingTickets,
@@ -30,7 +30,7 @@ import {
   serviceTimeSeconds,
   staffedTills,
 } from '../../lib/queue/waitTime.js';
-import { PauseBanner } from './components/PauseBanner.js';
+import { ClosedBanner } from './components/ClosedBanner.js';
 import { StationPicker } from './components/StationPicker.js';
 import { UpcomingList } from './components/UpcomingList.js';
 import { WalkInDialog } from './components/WalkInDialog.js';
@@ -284,10 +284,24 @@ export function ServingScreen({
     })();
   }
 
-  async function setStatus(status: 'open' | 'paused') {
+  // Reopening a closed queue is the only direct status write left on the
+  // client — closing itself always goes through `closeQueue` (it has to
+  // clear the waiting list and send a notice).
+  async function reopen() {
     setError(null);
     try {
-      await setQueueStatus(shopId, queueId, status);
+      await setQueueStatus(shopId, queueId, 'open');
+    } catch (e) {
+      setError(messageOf(e));
+    }
+  }
+
+  // Independent of `status`, non-destructive and instantly reversible —
+  // no confirmation needed either way. Never affects a staff-added walk-in.
+  async function toggleBlockOnline() {
+    setError(null);
+    try {
+      await setBlockOnline(shopId, queueId, !q.blockOnline);
     } catch (e) {
       setError(messageOf(e));
     }
@@ -295,9 +309,8 @@ export function ServingScreen({
 
   // Starting is automatic (see the effect above); stopping stays a
   // deliberate tap — explicit, and not tied to this tab being open or
-  // connected. See src/lib/queue/presence.ts. Closing the phone or losing
-  // signal leaves this untouched; only this tap, or hours of silence,
-  // changes it.
+  // connected. Closing the phone or losing signal leaves this untouched;
+  // only this tap, or hours of silence, changes it.
   async function stopServingNow() {
     if (!station) return;
     setServingBusy(true);
@@ -380,7 +393,7 @@ export function ServingScreen({
   return (
     <main className="serving">
       {!offline.online && (
-        <div className="status-banner status-unavailable" role="status">
+        <div className="status-banner conn-offline" role="status">
           <strong>{t('shop.serving.noConnectionTitle')}</strong>
           <span>
             {t('shop.serving.noConnectionBefore')}
@@ -395,14 +408,14 @@ export function ServingScreen({
         </div>
       )}
       {offline.online && offline.pending > 0 && (
-        <div className="status-banner status-paused" role="status">
+        <div className="status-banner conn-catchingUp" role="status">
           <strong className="loading-row">
             <Spinner /> {t('shop.serving.catchingUpTitle')}
           </strong>
           <span>{t('shop.serving.catchingUpBody', { count: offline.pending })}</span>
         </div>
       )}
-      <PauseBanner status={q.status} />
+      <ClosedBanner status={q.status} />
 
       {iAmServing ? (
         <div className="serving-toggle">
@@ -513,7 +526,7 @@ export function ServingScreen({
         <button
           type="button"
           className="primary big-touch"
-          disabled={busy || q.status === 'paused'}
+          disabled={busy}
           onClick={() => advance('served')}
         >
           {currentName ? t('shop.serving.doneNext') : t('shop.serving.callNext')}
@@ -561,37 +574,31 @@ export function ServingScreen({
       </section>
 
       <footer className="serve-footer">
-        {q.status === 'paused' ? (
-          <button type="button" onClick={() => void setStatus('open')}>
-            {t('shop.serving.resume')}
-          </button>
-        ) : (
+        {/* Independent of Open/Close — non-destructive, instantly reversible,
+            meaningless while closed (there is nothing online to block then). */}
+        {q.status === 'open' && (
           <button
             type="button"
             className="secondary"
-            disabled={q.status !== 'open'}
-            onClick={() => void setStatus('paused')}
+            onClick={() => void toggleBlockOnline()}
           >
-            {t('shop.serving.pause')}
+            {t(q.blockOnline ? 'shop.serving.unblockOnline' : 'shop.serving.blockOnline')}
           </button>
         )}
         <button
           type="button"
           className="secondary"
-          // Still available while draining: someone at the counter can be
-          // added even once the queue is shut to remote joiners. Not available
-          // offline — issuing a ticket number needs the server, and pretending
-          // otherwise would hand someone a place that does not exist.
-          disabled={
-            !offline.online ||
-            (q.status !== 'open' && q.status !== 'drainMode')
-          }
+          // Never gated by `blockOnline` — a walk-in is staff's own judgment
+          // call. Not available offline — issuing a ticket number needs the
+          // server, and pretending otherwise would hand someone a place that
+          // does not exist.
+          disabled={!offline.online || q.status !== 'open'}
           onClick={() => setShowWalkIn(true)}
         >
           {t('shop.serving.addWalkIn')}
         </button>
         {q.status === 'closed' ? (
-          <button type="button" onClick={() => void setStatus('open')}>
+          <button type="button" onClick={() => void reopen()}>
             {t('shop.serving.openQueue')}
           </button>
         ) : (

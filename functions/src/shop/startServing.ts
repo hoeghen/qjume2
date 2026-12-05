@@ -4,7 +4,6 @@ import { db } from '../lib/admin.js';
 import { fail } from '../lib/errors.js';
 import { requireCaller } from '../lib/auth.js';
 import { requireServeAccess } from '../lib/access.js';
-import { nextStatusForServing } from '../../../src/lib/queue/presence.js';
 import type { Queue, Station } from '../../../src/types/index.js';
 
 export interface StartServingRequest {
@@ -26,9 +25,9 @@ export interface StartServingRequest {
  * call, `stopServing`, or hours of silence caught by `sweepAbandonedQueues`
  * change a station's serving state.
  *
- * Reopens the queue if it was `unavailable` and nothing else has claimed it
- * shut in the meantime; leaves `paused`, `drainMode` and `closed` exactly as
- * the owner set them (`nextStatusForServing`).
+ * Never touches the queue's `status` or `blockOnline` — a staffing change is
+ * not a decision anyone made about the queue itself. See CLAUDE.md
+ * invariant 4.
  */
 export async function performStartServing(
   firestore: Firestore,
@@ -84,8 +83,6 @@ export async function performStartServing(
         (d) => d.id === stationId || (d.data() as Station).serving,
       ).length,
     };
-    const next = nextStatusForServing(queue.status, true);
-    if (next) queueUpdate['status'] = next;
     tx.update(queueRef, queueUpdate);
   });
 }

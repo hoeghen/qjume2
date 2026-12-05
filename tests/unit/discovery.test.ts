@@ -111,13 +111,16 @@ describe('filtering', () => {
     expect(result.map((q) => q.id)).toEqual(['food']);
   });
 
-  it('counts a draining queue as open for business', () => {
-    // It is still serving; it just is not taking anyone new.
+  it('counts an open queue blocking online joins as open for business', () => {
+    // It is still serving; it just is not taking anyone new online.
     const result = applyFilters(
-      [queue({ id: 'draining', status: 'drainMode' }), queue({ id: 'shut', status: 'closed' })],
+      [
+        queue({ id: 'blocked', status: 'open', blockOnline: true }),
+        queue({ id: 'shut', status: 'closed' }),
+      ],
       { ...base, status: 'active' },
     );
-    expect(result.map((q) => q.id)).toEqual(['draining']);
+    expect(result.map((q) => q.id)).toEqual(['blocked']);
   });
 
   it.each([

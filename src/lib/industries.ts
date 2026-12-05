@@ -186,8 +186,8 @@ export const INDUSTRIES: Industry[] = [
       },
     ],
     setup: {
-      da: 'Hæng QR-koden i vinduet og på et skilt ved køens start. Sæt køen til "Lukker snart", når I stopper for nye kunder om aftenen — dem, der allerede venter, betjenes stadig.',
-      en: 'Put the QR code in the window and on a sign where the queue starts. Set the queue to "Closing soon" when you stop taking new customers in the evening — those already waiting are still served.',
+      da: 'Hæng QR-koden i vinduet og på et skilt ved køens start. Bloker online-tilmeldinger, når I stopper for nye kunder om aftenen — dem, der allerede venter, betjenes stadig.',
+      en: 'Put the QR code in the window and on a sign where the queue starts. Block online joining when you stop taking new customers in the evening — those already waiting are still served.',
     },
   },
   {
@@ -250,8 +250,8 @@ export const INDUSTRIES: Industry[] = [
       },
     ],
     setup: {
-      da: 'Lav en kø til "dækskift uden tid" og sæt QR-koden ved indkørslen. Når dagens kapacitet er nået, sætter I køen til "Lukker snart", så ingen stiller sig i en kø, I ikke kan nå — dem, der venter, betjenes færdig.',
-      en: 'Create a "walk-in tyre change" queue and put the QR code at the entrance. When the day’s capacity is reached, set the queue to "Closing soon" so nobody joins one you can’t get through — those waiting are still served.',
+      da: 'Lav en kø til "dækskift uden tid" og sæt QR-koden ved indkørslen. Når dagens kapacitet er nået, blokerer I online-tilmeldinger, så ingen stiller sig i en kø, I ikke kan nå — dem, der venter, betjenes færdig.',
+      en: 'Create a "walk-in tyre change" queue and put the QR code at the entrance. When the day’s capacity is reached, block online joining so nobody joins one you can’t get through — those waiting are still served.',
     },
   },
   {
@@ -570,8 +570,8 @@ export const INDUSTRIES: Industry[] = [
       },
     ],
     setup: {
-      da: 'Opret en kø pr. bod eller aktivitet, og print QR-koderne på skilte. Sæt køen til "Lukker snart", når der ikke er plads til flere.',
-      en: 'Create a queue per stall or activity and print the QR codes on signs. Set the queue to "Closing soon" when there is no room for more.',
+      da: 'Opret en kø pr. bod eller aktivitet, og print QR-koderne på skilte. Bloker online-tilmeldinger, når der ikke er plads til flere.',
+      en: 'Create a queue per stall or activity and print the QR codes on signs. Block online joining when there is no room for more.',
     },
   },
 ];

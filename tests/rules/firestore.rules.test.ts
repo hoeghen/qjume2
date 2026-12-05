@@ -197,15 +197,28 @@ describe('queue counters are server-owned', () => {
     await assertFails(updateDoc(doc(db, QUEUE), { lastPosition: 1 }));
   });
 
-  it('lets the owner pause and reopen the queue', async () => {
+  it('lets the owner close and reopen the queue', async () => {
     const db = env.authenticatedContext(OWNER).firestore();
-    await assertSucceeds(updateDoc(doc(db, QUEUE), { status: 'paused' }));
+    await assertSucceeds(updateDoc(doc(db, QUEUE), { status: 'closed' }));
     await assertSucceeds(updateDoc(doc(db, QUEUE), { status: 'open' }));
   });
 
   it('rejects a status that is not a real queue state', async () => {
     const db = env.authenticatedContext(OWNER).firestore();
     await assertFails(updateDoc(doc(db, QUEUE), { status: 'bananas' }));
+  });
+
+  it('lets the owner toggle blockOnline alone', async () => {
+    const db = env.authenticatedContext(OWNER).firestore();
+    await assertSucceeds(updateDoc(doc(db, QUEUE), { blockOnline: true }));
+    await assertSucceeds(updateDoc(doc(db, QUEUE), { blockOnline: false }));
+  });
+
+  it('refuses a blockOnline write bundled with any other field', async () => {
+    const db = env.authenticatedContext(OWNER).firestore();
+    await assertFails(
+      updateDoc(doc(db, QUEUE), { blockOnline: true, status: 'closed' }),
+    );
   });
 
   it('refuses a direct settings write, which would skip geocoding', async () => {
@@ -552,18 +565,18 @@ describe('staff records', () => {
     await assertSucceeds(getDoc(doc(db, STAFF)));
   });
 
-  it('lets a staff member on a free shop pause the queue', async () => {
+  it('lets a staff member on a free shop close the queue', async () => {
     // Staff are part of the whole app on every plan.
     const db = env.authenticatedContext('staff-uid').firestore();
-    await assertSucceeds(updateDoc(doc(db, QUEUE), { status: 'paused' }));
+    await assertSucceeds(updateDoc(doc(db, QUEUE), { status: 'closed' }));
   });
 
-  it('lets a staff member on a paid shop pause the queue', async () => {
+  it('lets a staff member on a paid shop close the queue', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await updateDoc(doc(ctx.firestore(), SHOP), { plan: 'paid' });
     });
     const db = env.authenticatedContext('staff-uid').firestore();
-    await assertSucceeds(updateDoc(doc(db, QUEUE), { status: 'paused' }));
+    await assertSucceeds(updateDoc(doc(db, QUEUE), { status: 'closed' }));
   });
 });
 
