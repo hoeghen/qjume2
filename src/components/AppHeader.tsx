@@ -154,11 +154,31 @@ function ShopOwnerItems() {
 function SignOutItem() {
   const { t } = useT();
   const { user } = useAuth();
-  if (!user || user.isAnonymous) return null;
+  // Signing out flips `user` to null as soon as it succeeds — the same
+  // instant the busy spinner would otherwise appear. Keeping this rendered
+  // through that flip (rather than the plain `if (!user) return null`) is
+  // what gives the automatic busy spinner (src/lib/activity.ts) a connected
+  // button to attach to for the call's whole duration.
+  const [signingOut, setSigningOut] = useState(false);
+  if ((!user || user.isAnonymous) && !signingOut) return null;
   return (
-    <button type="button" className="app-menu-signout" onClick={() => void signOut()}>
+    <button
+      type="button"
+      className="app-menu-signout"
+      onClick={(e) => {
+        // AppMenu closes (and unmounts this button) on any click inside the
+        // panel — fine for a link that's navigating away anyway, but here it
+        // would remove the button from the DOM before the tracked sign-out
+        // call even starts, leaving no connected element for the spinner.
+        // Stopping it here keeps the button mounted; the menu still closes
+        // once the page moves on, via the route-change effect below.
+        e.stopPropagation();
+        setSigningOut(true);
+        void signOut();
+      }}
+    >
       <span>{t('menu.signOut')}</span>
-      {user.email && <span className="app-menu-email">{user.email}</span>}
+      {user?.email && <span className="app-menu-email">{user.email}</span>}
     </button>
   );
 }

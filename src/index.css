@@ -1607,6 +1607,11 @@ a.button[aria-busy='true']::before {
   margin-top: 4px;
   border-top: 1px solid rgb(0 0 0 / 0.08);
   border-radius: 0 0 8px 8px;
+  /* The whole row is one click target, email included — a drag of even a
+     few pixels over selectable text can make the browser start a text
+     selection instead of firing a click, which made the email half of the
+     row feel unresponsive. */
+  user-select: none;
 }
 .app-menu-signout > span:first-child { white-space: nowrap; flex-shrink: 0; }
 .app-menu-email {

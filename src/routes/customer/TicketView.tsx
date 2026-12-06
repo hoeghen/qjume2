@@ -8,7 +8,6 @@ import { leaveQueue, messageOf } from '../../lib/functions.js';
 import { forgetTicket } from '../../lib/myTickets.js';
 import { formatWait } from '../../lib/format.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
-import { Spinner } from '../../components/Spinner.js';
 import { EnableNotifications } from './components/EnableNotifications.js';
 import type { Queue } from '../../types/index.js';
 
@@ -154,7 +153,7 @@ export function TicketView({
       <EnableNotifications shopId={shopId} queueId={queueId} ticketId={ticketId} />
 
       <button type="button" className="secondary leave-queue" disabled={busy} onClick={leave}>
-        {busy && <Spinner />} {t('ticketView.leaveQueue')}
+        {t('ticketView.leaveQueue')}
       </button>
 
       {error && (

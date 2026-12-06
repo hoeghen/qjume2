@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { messageOf, updateShopAddress } from '../../../lib/functions.js';
 import { useT } from '../../../lib/i18n/LanguageContext.js';
 import { AddressField } from '../../../components/AddressField.js';
-import { Spinner } from '../../../components/Spinner.js';
 
 /**
  * The shop's one address, with a quiet way to change it — the same
@@ -81,7 +80,7 @@ export function ShopAddress({
       <AddressField id="shop-address-input" name="address" defaultValue={address} required />
       <div className="row tight">
         <button type="submit" disabled={busy}>
-          {busy && <Spinner />} {t('shop.shopAddress.save')}
+          {t('shop.shopAddress.save')}
         </button>
         <button
           type="button"

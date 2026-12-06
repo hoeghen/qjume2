@@ -22,7 +22,6 @@ import {
 } from '../../../lib/functions.js';
 import { newTransferToken, transferText } from '../../../lib/transfer.js';
 import { useT } from '../../../lib/i18n/LanguageContext.js';
-import { Spinner } from '../../../components/Spinner.js';
 
 interface Props {
   shopId: string;
@@ -135,7 +134,6 @@ export function EnableNotifications({ shopId, queueId, ticketId }: Props) {
           </div>
         )}
         <button type="button" className="secondary" disabled={busy} onClick={turnOff}>
-          {busy && <Spinner />}{' '}
           {busy
             ? t('enableNotifications.disabling')
             : t('enableNotifications.disableNotifications')}
@@ -280,7 +278,6 @@ export function EnableNotifications({ shopId, queueId, ticketId }: Props) {
   return (
     <div className="notice">
       <button type="button" className="secondary" disabled={busy} onClick={turnOn}>
-        {busy && <Spinner />}{' '}
         {busy ? t('enableNotifications.turningOn') : t('enableNotifications.turnOnQuestion')}
       </button>
       {error && (

@@ -7,7 +7,6 @@ import {
 import { messageOf } from '../../lib/functions.js';
 import { LocalizedLink } from '../../lib/i18n/LocalizedLink.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
-import { Spinner } from '../../components/Spinner.js';
 
 export function SignIn() {
   const { t } = useT();
@@ -63,7 +62,7 @@ export function SignIn() {
             required
           />
           <button type="submit" disabled={busy}>
-            {action === 'email' && <Spinner />} {t('shop.signIn.emailButton')}
+            {t('shop.signIn.emailButton')}
           </button>
         </form>
       )}
@@ -77,7 +76,7 @@ export function SignIn() {
           disabled={busy}
           onClick={() => void run('google', signInWithGoogle)}
         >
-          {action === 'google' && <Spinner />} {t('shop.signIn.continueGoogle')}
+          {t('shop.signIn.continueGoogle')}
         </button>
         <button
           type="button"
@@ -85,7 +84,7 @@ export function SignIn() {
           disabled={busy}
           onClick={() => void run('apple', signInWithApple)}
         >
-          {action === 'apple' && <Spinner />} {t('shop.signIn.continueApple')}
+          {t('shop.signIn.continueApple')}
         </button>
       </div>
 

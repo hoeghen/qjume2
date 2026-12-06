@@ -4,7 +4,6 @@ import { useAuth } from '../../../lib/hooks/useAuth.js';
 import { claimTicket, reasonOf } from '../../../lib/functions.js';
 import { rememberTicket } from '../../../lib/myTickets.js';
 import { useT } from '../../../lib/i18n/LanguageContext.js';
-import { Spinner } from '../../../components/Spinner.js';
 
 interface Props {
   shopId: string;
@@ -81,7 +80,7 @@ export function ResumeForm({ shopId, queueId, onClaimed }: Props) {
       <p className="hint">{t('resumeForm.hint')}</p>
       <div className="row">
         <button type="submit" disabled={busy}>
-          {busy && <Spinner />} {t('resumeForm.submit')}
+          {t('resumeForm.submit')}
         </button>
         <button type="button" className="secondary" onClick={() => setOpen(false)}>
           {t('common.cancel')}

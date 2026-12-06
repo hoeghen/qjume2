@@ -9,7 +9,6 @@ import { useAuth } from '../../lib/hooks/useAuth.js';
 import { leaveQueue, messageOf } from '../../lib/functions.js';
 import { LocalizedLink } from '../../lib/i18n/LocalizedLink.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
-import { Spinner } from '../../components/Spinner.js';
 import { JoinQueue } from './JoinQueue.js';
 import { TicketView } from './TicketView.js';
 import { ResumeForm } from './components/ResumeForm.js';
@@ -227,7 +226,7 @@ export function QueueDetail() {
                 disabled={leaveBusy}
                 onClick={leaveAnyway}
               >
-                {leaveBusy && <Spinner />} {t('ticketView.leaveQueue')}
+                {t('ticketView.leaveQueue')}
               </button>
               {leaveError && (
                 <p className="error" role="alert">

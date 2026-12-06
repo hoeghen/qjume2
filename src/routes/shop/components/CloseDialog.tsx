@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { closeQueue, messageOf } from '../../../lib/functions.js';
 import { useT } from '../../../lib/i18n/LanguageContext.js';
-import { Spinner } from '../../../components/Spinner.js';
 
 interface Props {
   shopId: string;
@@ -45,7 +44,7 @@ export function CloseDialog({ shopId, queueId, waitingCount, onClose }: Props) {
 
         <div className="stack">
           <button type="button" className="danger" disabled={busy} onClick={run}>
-            {busy && <Spinner />} {t('shop.closeDialog.confirmAction')}
+            {t('shop.closeDialog.confirmAction')}
           </button>
           <button type="button" className="secondary" onClick={onClose}>
             {t('common.cancel')}
