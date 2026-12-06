@@ -136,7 +136,6 @@ export const createQueue = callable<
   {
     shopId: string;
     name: string;
-    address: string;
     category: QueueCategory;
     maxSize: number;
     avgServiceTimeSeconds: number;
@@ -144,7 +143,7 @@ export const createQueue = callable<
     schedule?: QueueSchedule | null;
     description?: string | null;
   },
-  { queueId: string; geocoded: Geocoded | null }
+  { queueId: string }
 >('createQueue');
 
 export const updateQueue = callable<
@@ -152,7 +151,6 @@ export const updateQueue = callable<
     shopId: string;
     queueId: string;
     name: string;
-    address: string;
     category: QueueCategory;
     maxSize: number;
     avgServiceTimeSeconds: number;
@@ -160,8 +158,18 @@ export const updateQueue = callable<
     schedule?: QueueSchedule | null;
     description?: string | null;
   },
-  { geocoded: Geocoded | null }
+  Record<string, never>
 >('updateQueue');
+
+/**
+ * The shop's one address, shared by every queue beneath it. Re-geocodes only
+ * when the text actually changed (or nothing has ever been placed) — see
+ * `updateShopAddress` server-side.
+ */
+export const updateShopAddress = callable<
+  { shopId: string; address: string },
+  { geocoded: Geocoded | null }
+>('updateShopAddress');
 
 export const suggestAddresses = callable<
   { query: string },
@@ -259,7 +267,6 @@ export const adminUpdateQueue = callable<
     shopId: string;
     queueId: string;
     name: string;
-    address: string;
     category: QueueCategory;
     maxSize: number;
     avgServiceTimeSeconds: number;
@@ -267,7 +274,7 @@ export const adminUpdateQueue = callable<
     schedule?: QueueSchedule | null;
     description?: string | null;
   },
-  { geocoded: Geocoded | null }
+  Record<string, never>
 >('adminUpdateQueue');
 
 export const adminDeleteShop = callable<{ shopId: string }, void>(

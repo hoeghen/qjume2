@@ -358,6 +358,16 @@ export const en = {
       cancel: 'Cancel',
     },
 
+    shopAddress: {
+      heading: 'Address',
+      edit: 'Edit address',
+      label: 'Address',
+      save: 'Save',
+      cancel: 'Cancel',
+      placedAt: 'Placed at {address}.',
+      placementFailed: 'Couldn’t place this address on the map — the shop won’t show up in nearby search until the address is fixed.',
+    },
+
     createShop: {
       title: 'Set up your shop',
       subtitle: '“Shop” means any organisation running a queue — a clinic, a council office, a workshop.',
@@ -410,8 +420,6 @@ export const en = {
       titleSettings: 'Queue settings',
       nameLabel: 'Queue name',
       nameOptionalHint: 'Optional while this is your only queue — a name only matters once there’s a second one to tell it apart from.',
-      addressLabel: 'Address',
-      addressHint: 'A fixed address, not your device’s location — this is what customers see and search by.',
       advanced: 'Advanced settings',
       categoryLabel: 'Category',
       maxSizeLabel: 'Maximum queue size',
@@ -427,10 +435,8 @@ export const en = {
         back3: 'Move back 3 places',
         back5: 'Move back 5 places',
       },
-      noticePlacedAt: 'Placed at {address}.',
-      noticePlacementFailed: 'Couldn’t place this address on the map — it won’t show up in nearby search until the address is fixed.',
-      noticeSaved: 'Saved. {detail}',
-      noticeCreated: 'Queue created. {detail}',
+      noticeSaved: 'Saved.',
+      noticeCreated: 'Queue created.',
     },
 
     deleteQueue: {

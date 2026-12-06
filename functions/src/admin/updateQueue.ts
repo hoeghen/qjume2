@@ -2,7 +2,6 @@ import { onCall, type CallableRequest } from 'firebase-functions/v2/https';
 import { type Firestore } from 'firebase-admin/firestore';
 import { db } from '../lib/admin.js';
 import { requirePlatformAdmin, type AdminCaller } from '../lib/auth.js';
-import { GEOCODING_SECRETS } from '../lib/secrets.js';
 import { diffFields, logAdminAction } from './auditLog.js';
 import {
   applyQueueUpdate,
@@ -13,9 +12,9 @@ import {
 /**
  * Edit any queue's settings, bypassing the owner check.
  *
- * Shares its validation, geocoding and transaction with the owner's own
- * `updateQueue` (`applyQueueUpdate`) — the only difference is who is allowed
- * to call it, which `requirePlatformAdmin` alone decides.
+ * Shares its validation and transaction with the owner's own `updateQueue`
+ * (`applyQueueUpdate`) — the only difference is who is allowed to call it,
+ * which `requirePlatformAdmin` alone decides.
  */
 export async function performAdminUpdateQueue(
   firestore: Firestore,
@@ -29,7 +28,6 @@ export async function performAdminUpdateQueue(
   const changes = diffFields(
     {
       name: before.name,
-      address: before.address,
       category: before.category,
       maxSize: before.maxSize,
       avgServiceTimeSeconds: before.avgServiceTimeSeconds,
@@ -38,7 +36,6 @@ export async function performAdminUpdateQueue(
     },
     {
       name: input.name.trim(),
-      address: input.address.trim(),
       category: input.category,
       maxSize: input.maxSize,
       avgServiceTimeSeconds: input.avgServiceTimeSeconds,
@@ -63,7 +60,6 @@ export async function performAdminUpdateQueue(
 }
 
 export const adminUpdateQueue = onCall<UpdateQueueRequest, Promise<UpdateQueueResult>>(
-  { secrets: GEOCODING_SECRETS },
   (request: CallableRequest<UpdateQueueRequest>) =>
     performAdminUpdateQueue(db, requirePlatformAdmin(request), request.data),
 );

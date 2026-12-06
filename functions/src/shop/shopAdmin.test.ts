@@ -24,19 +24,21 @@ import {
   waitingOrder,
   type Fixture,
 } from '../test/harness.js';
-import type { Queue, Ticket } from '../../../src/types/index.js';
+import type { Queue, Shop, Ticket } from '../../../src/types/index.js';
 
 beforeEach(clearFirestore);
 
-async function seedShop(plan: 'free' | 'paid' = 'paid'): Promise<string> {
+async function seedShop(
+  plan: 'free' | 'paid' = 'paid',
+  overrides: Partial<Shop> = {},
+): Promise<string> {
   const ref = testDb.collection('shops').doc();
-  await ref.set(makeShop({ plan }));
+  await ref.set(makeShop({ plan, ...overrides }));
   return ref.id;
 }
 
 const settings = {
   name: 'Prescriptions',
-  address: '1 Test Street',
   category: 'health-and-medical',
   maxSize: 50,
   avgServiceTimeSeconds: 300,
@@ -76,21 +78,24 @@ describe('createQueue', () => {
     ).resolves.toHaveProperty('queueId');
   });
 
-  it('geocodes the address at save time', async () => {
-    const shopId = await seedShop();
-    const { queueId, geocoded } = await performCreateQueue(testDb, OWNER_UID, {
+  it('copies the shop’s address and coordinates — it never geocodes its own', async () => {
+    const shopId = await seedShop('paid', {
+      address: '221B Baker Street',
+      lat: 51.5,
+      lng: -0.159,
+      geohash: 'gcpvj0duqp',
+    });
+    const { queueId } = await performCreateQueue(testDb, OWNER_UID, {
       shopId,
       ...settings,
     });
 
-    expect(geocoded).not.toBeNull();
     const snap = await testDb.doc(`shops/${shopId}/queues/${queueId}`).get();
     const queue = snap.data() as Queue;
-    expect(queue.lat).toBeCloseTo(geocoded!.lat, 6);
-    expect(queue.lng).toBeCloseTo(geocoded!.lng, 6);
-    // The geohash is what radius queries index on; without it the queue is
-    // invisible to distance search.
-    expect(queue.geohash).toMatch(/^[0-9a-z]{10}$/);
+    expect(queue.address).toBe('221B Baker Street');
+    expect(queue.lat).toBe(51.5);
+    expect(queue.lng).toBe(-0.159);
+    expect(queue.geohash).toBe('gcpvj0duqp');
   });
 
   it('rejects a non-owner', async () => {
@@ -600,39 +605,22 @@ describe('updateQueue', () => {
     expect(queue.servedSampleCount).toBe(62);
   });
 
-  it('re-geocodes when the address changes', async () => {
+  it('never touches address or coordinates — those are the shop’s, via updateShopAddress', async () => {
     const { shopId, queueId } = await createdQueue();
     const before = await read(shopId, queueId);
 
-    const result = await performUpdateQueue(testDb, OWNER_UID, {
-      shopId,
-      queueId,
-      ...settings,
-      address: '99 Somewhere Else',
-    });
-
-    expect(result.geocoded).not.toBeNull();
-    const after = await read(shopId, queueId);
-    expect(after.address).toBe('99 Somewhere Else');
-    // The coordinates must move with the address, never lag behind it.
-    expect(after.geohash).not.toBe(before.geohash);
-    expect(after.lat).toBeCloseTo(result.geocoded!.lat, 6);
-  });
-
-  it('does not re-geocode when the address is unchanged', async () => {
-    const { shopId, queueId } = await createdQueue();
-    const before = await read(shopId, queueId);
-
-    const result = await performUpdateQueue(testDb, OWNER_UID, {
+    await performUpdateQueue(testDb, OWNER_UID, {
       shopId,
       queueId,
       ...settings,
       name: 'Renamed',
     });
 
-    expect(result.geocoded).toBeNull();
     const after = await read(shopId, queueId);
     expect(after.name).toBe('Renamed');
+    expect(after.address).toBe(before.address);
+    expect(after.lat).toBe(before.lat);
+    expect(after.lng).toBe(before.lng);
     expect(after.geohash).toBe(before.geohash);
   });
 

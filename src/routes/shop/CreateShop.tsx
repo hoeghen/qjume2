@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { createShop, setQueueStatus } from '../../lib/firestore/writes.js';
-import { createQueue, messageOf } from '../../lib/functions.js';
+import { createQueue, messageOf, updateShopAddress } from '../../lib/functions.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
 import { AddressField } from '../../components/AddressField.js';
 import { Spinner } from '../../components/Spinner.js';
@@ -34,6 +34,12 @@ export function CreateShop({ ownerUid }: { ownerUid: string }) {
           suspended: false,
           stripeCustomerId: null,
           stripeSubscriptionId: null,
+          // Plain text only — the rules refuse coordinates on creation.
+          // `updateShopAddress`, right below, does the actual geocoding.
+          address,
+          lat: null,
+          lng: null,
+          geohash: null,
         };
         // Set before the write, not after: Firestore's local cache applies
         // the new doc (and fires ShopHome's shopsOwnedBy listener) the moment
@@ -45,16 +51,20 @@ export function CreateShop({ ownerUid }: { ownerUid: string }) {
         // already known here — no round trip to find it before the first
         // queue can be created under it.
         await createShop(ownerUid, shop);
+        // Geocodes unconditionally: the address just written has no geohash
+        // yet, which `updateShopAddress` itself treats as "never placed"
+        // even though the text already matches.
+        await updateShopAddress({ shopId: ownerUid, address });
         // A new owner with one queue shouldn't have to go create it
         // separately — this is the whole reason a shop can be created at
         // all. Named '' rather than after the shop: a solo queue's name
         // never shows anywhere (see QueueForm's own nameOptionalHint), and
         // the owner can rename it later if a second queue makes a name
-        // actually mean something.
+        // actually mean something. Its address comes from the shop, just
+        // geocoded above — createQueue copies it down, it does not ask again.
         const { queueId } = await createQueue({
           shopId: ownerUid,
           name: '',
-          address,
           ...QUEUE_DEFAULTS,
         });
         // createQueue always seeds a new queue closed — right for a queue

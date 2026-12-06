@@ -27,6 +27,7 @@ export { updateQueue } from './shop/updateQueue.js';
 export { deleteQueue } from './shop/deleteQueue.js';
 export { deleteShop } from './shop/deleteShop.js';
 export { renameShop } from './shop/renameShop.js';
+export { updateShopAddress } from './shop/updateShopAddress.js';
 export { claimStation } from './shop/claimStation.js';
 export { addStation } from './shop/addStation.js';
 export { deleteStation } from './shop/deleteStation.js';

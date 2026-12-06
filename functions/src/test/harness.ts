@@ -34,6 +34,10 @@ export function makeShop(overrides: Partial<Shop> = {}): Shop {
     suspended: false,
     stripeCustomerId: null,
     stripeSubscriptionId: null,
+    address: '1 Test Street',
+    lat: null,
+    lng: null,
+    geohash: null,
     ...overrides,
   };
 }

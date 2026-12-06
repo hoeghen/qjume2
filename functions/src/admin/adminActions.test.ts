@@ -98,7 +98,6 @@ describe('suspendShop / reinstateShop', () => {
     const created = await performCreateQueue(testDb, OWNER_UID, {
       shopId: fx.shopId,
       name: 'New line',
-      address: '1 Test Street',
       category: 'other',
       maxSize: 10,
       avgServiceTimeSeconds: 60,
@@ -177,7 +176,6 @@ describe('adminUpdateQueue', () => {
       shopId: fx.shopId,
       queueId: fx.queueId,
       name: 'Renamed Queue',
-      address: '1 Test Street',
       category: 'other',
       maxSize: 1000,
       avgServiceTimeSeconds: 300,

@@ -19,10 +19,11 @@ export type QueueCategory = (typeof QUEUE_CATEGORIES)[number];
 export type NoShowPenalty = 'back' | 'back3' | 'back5';
 
 /**
- * Every queue setting beyond name and address — the two a queue genuinely
- * cannot do without — defaults to something reasonable. Used both when
- * auto-creating a shop's first queue (CreateShop.tsx) and as QueueForm's own
- * defaults under "Advanced settings", so the two can never drift apart.
+ * Every queue setting beyond name — the one a queue genuinely cannot do
+ * without, address having moved to the shop — defaults to something
+ * reasonable. Used both when auto-creating a shop's first queue
+ * (CreateShop.tsx) and as QueueForm's own defaults under "Advanced
+ * settings", so the two can never drift apart.
  */
 export const QUEUE_DEFAULTS = {
   category: 'other' as QueueCategory,
@@ -82,16 +83,19 @@ export interface Queue {
   category: QueueCategory;
   maxSize: number;
 
-  /** Owner-entered address, geocoded at save time. Never device location. */
-  address: string;
   /**
-   * Null until the address is geocoded. A queue can be created and served
-   * before it is discoverable on the map, so these are honestly absent rather
-   * than zeroed — a queue at (0, 0) would appear in the Gulf of Guinea.
+   * The owning shop's address, denormalised exactly like `shopName`:
+   * discovery is one collection-group query over queues, and a per-queue
+   * read of the parent shop to place it would defeat that. Set when the
+   * queue is created (copied from the shop) and kept in step by
+   * `updateShopAddress`, which writes the shop and every one of its queues
+   * together. Never edited on the queue itself — see `Shop.address`.
    */
+  address: string;
+  /** The owning shop's coordinates, denormalised for the same reason as `address`. */
   lat: number | null;
   lng: number | null;
-  /** For radius queries via `geofire-common`. See PRD 9.3. */
+  /** The owning shop's geohash, denormalised. For radius queries via `geofire-common`. See PRD 9.3. */
   geohash: string | null;
 
   /** Seeded by the owner, then refined from observed service times. PRD 9.5. */

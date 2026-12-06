@@ -7,7 +7,6 @@ import {
   createQueue,
   messageOf,
   updateQueue,
-  type Geocoded,
 } from '../../lib/functions.js';
 import {
   QUEUE_CATEGORIES,
@@ -16,7 +15,6 @@ import {
   type QueueCategory,
 } from '../../types/index.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
-import { AddressField } from '../../components/AddressField.js';
 import { DeleteQueueDialog } from './components/DeleteQueueDialog.js';
 import { Spinner } from '../../components/Spinner.js';
 
@@ -28,14 +26,15 @@ const PENALTIES: NoShowPenalty[] = ['back', 'back3', 'back5'];
  *
  * The two differ only in which function they call and where "done" goes —
  * `adminUpdateQueue` bypasses the owner check, and there is no admin path to
- * *create* a queue at all: `createQueue` stays owner-only.
+ * *create* a queue at all: `createQueue` stays owner-only. Address is not
+ * here at all — it is the shop's, edited once in shop settings
+ * (`ShopAddress`) and shared by every queue.
  */
 export function QueueForm({
   shopId,
   admin = false,
   onDone,
   soleQueue,
-  suggestedAddress,
 }: {
   shopId: string;
   admin?: boolean;
@@ -48,12 +47,6 @@ export function QueueForm({
    * queues apart, so it is only required once there is a second one.
    */
   soleQueue: boolean;
-  /**
-   * A sibling queue's address, to default a *new* queue's address field to —
-   * most queues at one shop share a location. Never used once editing an
-   * existing queue, which already has its own address to show.
-   */
-  suggestedAddress?: string;
 }) {
   const { t } = useT();
   const { queueId } = useParams();
@@ -62,9 +55,7 @@ export function QueueForm({
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{ text: string; warn: boolean } | null>(
-    null,
-  );
+  const [notice, setNotice] = useState<string | null>(null);
   const [showDelete, setShowDelete] = useState(false);
 
   if (queueId && existing.loading) return <p className="panel">{t('common.loading')}</p>;
@@ -72,26 +63,15 @@ export function QueueForm({
   const q = existing.data;
   const done = onDone ?? (() => navigate('/shop'));
 
-  // How long "Saved" (and the geocoding outcome) stays on screen before
-  // moving on — long enough to actually read, short enough that leaving
-  // still feels immediate.
+  // How long "Saved" stays on screen before moving on — long enough to
+  // actually read, short enough that leaving still feels immediate.
   const NOTICE_DELAY_MS = 1400;
-
-  function placementNotice(geocoded: Geocoded | null): {
-    text: string;
-    warn: boolean;
-  } {
-    return geocoded
-      ? { text: t('shop.queueForm.noticePlacedAt', { address: geocoded.formatted }), warn: false }
-      : { text: t('shop.queueForm.noticePlacementFailed'), warn: true };
-  }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const values = {
       name: String(form.get('name') ?? ''),
-      address: String(form.get('address') ?? ''),
       category: String(form.get('category')) as QueueCategory,
       maxSize: Number(form.get('maxSize')),
       avgServiceTimeSeconds: Number(form.get('avgServiceMinutes')) * 60,
@@ -105,25 +85,16 @@ export function QueueForm({
     void (async () => {
       try {
         if (admin && queueId) {
-          const { geocoded } = await adminUpdateQueue({ shopId, queueId, ...values });
-          const { text, warn } = placementNotice(geocoded);
-          setNotice({ text: t('shop.queueForm.noticeSaved', { detail: text }), warn });
+          await adminUpdateQueue({ shopId, queueId, ...values });
+          setNotice(t('shop.queueForm.noticeSaved'));
           setTimeout(done, NOTICE_DELAY_MS);
         } else if (queueId) {
-          // Goes through a function, not a direct write: changing the address
-          // has to re-geocode, or the queue would be listed where it no
-          // longer is.
-          const { geocoded } = await updateQueue({ shopId, queueId, ...values });
-          const { text, warn } = placementNotice(geocoded);
-          setNotice({ text: t('shop.queueForm.noticeSaved', { detail: text }), warn });
+          await updateQueue({ shopId, queueId, ...values });
+          setNotice(t('shop.queueForm.noticeSaved'));
           setTimeout(done, NOTICE_DELAY_MS);
         } else {
-          const { queueId: created, geocoded } = await createQueue({
-            shopId,
-            ...values,
-          });
-          const { text, warn } = placementNotice(geocoded);
-          setNotice({ text: t('shop.queueForm.noticeCreated', { detail: text }), warn });
+          const { queueId: created } = await createQueue({ shopId, ...values });
+          setNotice(t('shop.queueForm.noticeCreated'));
           setTimeout(() => navigate(`/shop/q/${created}/serve`), NOTICE_DELAY_MS);
         }
       } catch (e) {
@@ -141,15 +112,6 @@ export function QueueForm({
         <label htmlFor="name">{t('shop.queueForm.nameLabel')}</label>
         <input id="name" name="name" defaultValue={q?.name ?? ''} required={!soleQueue} />
         {soleQueue && <p className="hint">{t('shop.queueForm.nameOptionalHint')}</p>}
-
-        <label htmlFor="address">{t('shop.queueForm.addressLabel')}</label>
-        <AddressField
-          id="address"
-          name="address"
-          defaultValue={q?.address ?? suggestedAddress ?? ''}
-          required
-        />
-        <p className="hint">{t('shop.queueForm.addressHint')}</p>
 
         <details className="advanced-settings">
           <summary>{t('shop.queueForm.advanced')}</summary>
@@ -223,8 +185,8 @@ export function QueueForm({
       </form>
 
       {notice && (
-        <p className={`notice${notice.warn ? ' warn' : ''}`} role="status">
-          {notice.text}
+        <p className="notice" role="status">
+          {notice}
         </p>
       )}
 
