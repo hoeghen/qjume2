@@ -16,17 +16,5 @@ export function QueueFormRoute() {
   if (queuesLoading) return <p className="panel">{t('common.loading')}</p>;
 
   const soleQueue = (queues ?? []).every((q) => q.id === queueId);
-  // A new queue at a shop that already has one is overwhelmingly likely to
-  // sit at the same address — a fresh location per line would be the
-  // unusual case, not the common one.
-  const suggestedAddress = queueId
-    ? undefined
-    : queues?.find((q) => q.address)?.address;
-  return (
-    <QueueForm
-      shopId={shopId}
-      soleQueue={soleQueue}
-      {...(suggestedAddress ? { suggestedAddress } : {})}
-    />
-  );
+  return <QueueForm shopId={shopId} soleQueue={soleQueue} />;
 }

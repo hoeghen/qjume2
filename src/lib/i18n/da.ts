@@ -354,6 +354,16 @@ export const da: DeepPartial<typeof en> = {
       cancel: 'Annuller',
     },
 
+    shopAddress: {
+      heading: 'Adresse',
+      edit: 'Rediger adresse',
+      label: 'Adresse',
+      save: 'Gem',
+      cancel: 'Annuller',
+      placedAt: 'Placeret ved {address}.',
+      placementFailed: 'Kunne ikke placere denne adresse på kortet — butikken vises ikke i nærhedssøgning, før adressen er rettet.',
+    },
+
     createShop: {
       title: 'Opret din butik',
       subtitle: '"Butik" betyder enhver organisation, der driver en kø — en klinik, en kommunal instans, et værksted.',
@@ -406,8 +416,6 @@ export const da: DeepPartial<typeof en> = {
       titleSettings: 'Køindstillinger',
       nameLabel: 'Kø-navn',
       nameOptionalHint: 'Valgfrit, så længe dette er din eneste kø — et navn betyder først noget, når der er en anden at skelne den fra.',
-      addressLabel: 'Adresse',
-      addressHint: 'En fast adresse, ikke din enheds placering — det er den, kunder ser og søger efter.',
       advanced: 'Avancerede indstillinger',
       categoryLabel: 'Kategori',
       maxSizeLabel: 'Maksimal størrelse på køen',
@@ -423,10 +431,8 @@ export const da: DeepPartial<typeof en> = {
         back3: 'Flyt 3 pladser tilbage',
         back5: 'Flyt 5 pladser tilbage',
       },
-      noticePlacedAt: 'Placeret ved {address}.',
-      noticePlacementFailed: 'Kunne ikke placere denne adresse på kortet — den vises ikke i nærhedssøgning, før adressen er rettet.',
-      noticeSaved: 'Gemt. {detail}',
-      noticeCreated: 'Kø oprettet. {detail}',
+      noticeSaved: 'Gemt.',
+      noticeCreated: 'Kø oprettet.',
     },
 
     deleteQueue: {

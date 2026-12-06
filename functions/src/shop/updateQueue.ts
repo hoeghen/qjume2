@@ -3,8 +3,6 @@ import { type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { db } from '../lib/admin.js';
 import { fail } from '../lib/errors.js';
 import { requireCaller } from '../lib/auth.js';
-import { GEOCODING_SECRETS } from '../lib/secrets.js';
-import { geocodeAddress } from '../geocoding/index.js';
 import {
   QUEUE_CATEGORIES,
   type NoShowPenalty,
@@ -18,7 +16,6 @@ export interface UpdateQueueRequest {
   shopId: string;
   queueId: string;
   name: string;
-  address: string;
   category: QueueCategory;
   maxSize: number;
   avgServiceTimeSeconds: number;
@@ -27,10 +24,7 @@ export interface UpdateQueueRequest {
   description?: string | null;
 }
 
-export interface UpdateQueueResult {
-  /** Set when the address changed and was re-placed. */
-  geocoded: { lat: number; lng: number; formatted: string } | null;
-}
+export type UpdateQueueResult = Record<string, never>;
 
 const PENALTIES: NoShowPenalty[] = ['back', 'back3', 'back5'];
 
@@ -41,8 +35,8 @@ const PENALTIES: NoShowPenalty[] = ['back', 'back3', 'back5'];
  * `authorize` is the only difference between the two callers: the owner path
  * checks `shop.ownerUid`, the admin path has already been authorized by
  * `requirePlatformAdmin` and does nothing here. Everything else — field
- * validation, the conditional re-geocode, the transaction — must not answer
- * that question twice in two places that could drift.
+ * validation, the transaction — must not answer that question twice in two
+ * places that could drift.
  */
 async function applyQueueUpdate(
   firestore: Firestore,
@@ -51,13 +45,12 @@ async function applyQueueUpdate(
 ): Promise<{ before: Queue; result: UpdateQueueResult }> {
   const { shopId, queueId, category, maxSize, avgServiceTimeSeconds } = input;
   const name = input.name?.trim() ?? '';
-  const address = input.address?.trim();
 
-  if (!shopId || !queueId || !address) {
+  if (!shopId || !queueId) {
     throw fail(
       'invalid-argument',
       'queue-not-found',
-      'shopId, queueId and address are required.',
+      'shopId and queueId are required.',
     );
   }
   if (!QUEUE_CATEGORIES.includes(category)) {
@@ -97,14 +90,6 @@ async function applyQueueUpdate(
     throw fail('not-found', 'queue-not-found', 'Queue not found.');
   }
 
-  // Only pay for a geocode when the address actually changed, or when a
-  // previous attempt left the queue unplaced.
-  const needsGeocode =
-    existing.address !== address || existing.geohash === null;
-  const located = needsGeocode
-    ? await geocodeAddress(address).catch(() => null)
-    : null;
-
   await firestore.runTransaction(async (tx: Transaction) => {
     const fresh = await tx.get(queueRef);
     if (!fresh.exists) {
@@ -131,7 +116,6 @@ async function applyQueueUpdate(
 
     const update: Record<string, unknown> = {
       name,
-      address,
       category,
       maxSize,
       avgServiceTimeSeconds,
@@ -149,35 +133,22 @@ async function applyQueueUpdate(
       update['servedSampleCount'] = 0;
     }
 
-    if (needsGeocode) {
-      // A failed lookup clears the coordinates rather than leaving the old
-      // ones behind, so the queue drops out of distance results instead of
-      // appearing at the previous address.
-      update['lat'] = located?.lat ?? null;
-      update['lng'] = located?.lng ?? null;
-      update['geohash'] = located?.geohash ?? null;
-    }
-
     tx.update(queueRef, update);
   });
 
   return {
     before: existing,
-    result: {
-      geocoded: located
-        ? { lat: located.lat, lng: located.lng, formatted: located.formatted }
-        : null,
-    },
+    result: {},
   };
 }
 
 /**
  * Edit a queue's settings.
  *
- * Server-side because the address and its coordinates must not drift apart: a
- * client write could change the address while leaving the old `lat`/`lng`, and
- * the queue would then be discoverable at a place it no longer occupies. The
- * security rules let a client change only `status`.
+ * Server-side so the owner-only check and the free-tier name rule live in
+ * one place, not duplicated in the security rules and here. Address lives on
+ * the shop now (`updateShopAddress`) — this never touches it. The security
+ * rules let a client change only `status`/`blockOnline` directly.
  */
 export async function performUpdateQueue(
   firestore: Firestore,
@@ -199,7 +170,6 @@ export async function performUpdateQueue(
 export { applyQueueUpdate };
 
 export const updateQueue = onCall<UpdateQueueRequest, Promise<UpdateQueueResult>>(
-  { secrets: GEOCODING_SECRETS },
   (request: CallableRequest<UpdateQueueRequest>) =>
     performUpdateQueue(db, requireCaller(request).uid, request.data),
 );

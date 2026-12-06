@@ -37,9 +37,10 @@ service cloud.firestore {
     //
     //  - counters (waitingCount, lastPosition, …) are queue state that only
     //    joinQueue and callNext may move;
-    //  - settings go through updateQueue, which re-geocodes when the address
-    //    changes. A client write could otherwise change the address while
-    //    leaving stale coordinates, listing the queue where it no longer is.
+    //  - settings go through updateQueue; address/lat/lng/geohash are the
+    //    shop's own, denormalised here, and change only through
+    //    `updateShopAddress`, which re-geocodes when the address changes
+    //    and writes the shop and every queue beneath it together.
     function changesOnlyStatus() {
       return request.resource.data.diff(resource.data).affectedKeys()
         .hasOnly(['status']);
@@ -69,6 +70,12 @@ service cloud.firestore {
     // Cloud Functions change it, using the Admin SDK, which bypasses this
     // rule entirely — so this exists purely to block the owner's own client
     // writes, the same shape as `plan`.
+    //
+    // `address`/`lat`/`lng`/`geohash` must change together or not at all —
+    // the same reasoning `updateQueue` used to apply when address lived on
+    // the queue. A client write here could change the address while leaving
+    // stale coordinates behind, so every one of these four goes only through
+    // `updateShopAddress`.
     // ----------------------------------------------------------------------
     function keepsServerOwnedShopFields() {
       return request.resource.data.ownerUid == resource.data.ownerUid
@@ -77,7 +84,11 @@ service cloud.firestore {
         && request.resource.data.get('freeServicesGranted', null)
            == resource.data.get('freeServicesGranted', null)
         && request.resource.data.get('servicesUsed', null)
-           == resource.data.get('servicesUsed', null);
+           == resource.data.get('servicesUsed', null)
+        && request.resource.data.address == resource.data.address
+        && request.resource.data.get('lat', null) == resource.data.get('lat', null)
+        && request.resource.data.get('lng', null) == resource.data.get('lng', null)
+        && request.resource.data.get('geohash', null) == resource.data.get('geohash', null);
     }
 
     match /shops/{shopId} {
@@ -90,7 +101,13 @@ service cloud.firestore {
         && request.resource.data.suspended == false
         // The counter starts at its defaults by being absent.
         && !('freeServicesGranted' in request.resource.data)
-        && !('servicesUsed' in request.resource.data);
+        && !('servicesUsed' in request.resource.data)
+        // The owner may set the address text on creation — there is nothing
+        // to protect yet — but not invent coordinates for it: those always
+        // come from `updateShopAddress`'s own geocode, called right after.
+        && request.resource.data.get('lat', null) == null
+        && request.resource.data.get('lng', null) == null
+        && request.resource.data.get('geohash', null) == null;
       allow update: if isShopOwner(shopId)
         && keepsServerOwnedShopFields();
       allow delete: if isShopOwner(shopId);

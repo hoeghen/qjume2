@@ -19,6 +19,25 @@ export interface Shop {
    * different services and may be joined together. See PRD 4.5.
    */
   exclusiveQueues: boolean;
+  /**
+   * One location per shop — every queue beneath it shares it, geocoded once
+   * here rather than separately on each. See `updateShopAddress`, the only
+   * way to change it: it re-geocodes only when the text actually differs
+   * from what is stored (or nothing has ever been placed), and propagates
+   * the result onto every queue's own denormalised copy, the same shape
+   * `renameShop` already uses for `shopName`.
+   */
+  address: string;
+  /**
+   * Null until the address is geocoded. A shop can be created and served
+   * before it is discoverable on the map, so these are honestly absent
+   * rather than zeroed — a shop at (0, 0) would appear in the Gulf of
+   * Guinea.
+   */
+  lat: number | null;
+  lng: number | null;
+  /** For radius queries via `geofire-common`. See PRD 9.3. */
+  geohash: string | null;
   profile?: ShopProfile;
   /**
    * Set by a platform admin, not the owner — moderation, not the shop's own

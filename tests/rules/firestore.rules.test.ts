@@ -55,6 +55,10 @@ beforeEach(async () => {
       plan: 'free',
       exclusiveQueues: false,
       suspended: false,
+      address: '1 Test Street',
+      lat: null,
+      lng: null,
+      geohash: null,
     });
     await setDoc(doc(db, QUEUE), {
       name: 'Queue',
@@ -221,9 +225,11 @@ describe('queue counters are server-owned', () => {
     );
   });
 
-  it('refuses a direct settings write, which would skip geocoding', async () => {
-    // Settings go through updateQueue. A direct write could change the address
-    // while leaving the old coordinates, listing the queue where it is not.
+  it('refuses a direct settings write, including the shop’s denormalised address', async () => {
+    // Settings go through updateQueue; address/lat/lng/geohash are the
+    // shop's own, denormalised here, and change only through
+    // updateShopAddress — a direct write here could leave a queue listed
+    // somewhere the shop no longer is.
     const db = env.authenticatedContext(OWNER).firestore();
     await assertFails(updateDoc(doc(db, QUEUE), { name: 'Renamed' }));
     await assertFails(updateDoc(doc(db, QUEUE), { address: '9 Elsewhere' }));
@@ -418,6 +424,65 @@ describe('the plan is not the owner’s to set', () => {
     await assertSucceeds(
       updateDoc(doc(db, SHOP), {
         profile: { logo: null, hours: '9-5', phone: null, description: null },
+      }),
+    );
+  });
+});
+
+// ---------------------------------------------------------------------------
+// A shop's address and its coordinates must change together or not at all —
+// only `updateShopAddress` (Admin SDK, bypassing these rules) may touch any
+// of the four. A direct client write could otherwise change the address
+// while leaving stale coordinates behind. See CLAUDE.md.
+// ---------------------------------------------------------------------------
+describe('a shop’s address and coordinates are not the owner’s to set directly', () => {
+  it('refuses a direct address change', async () => {
+    const db = env.authenticatedContext(OWNER).firestore();
+    await assertFails(updateDoc(doc(db, SHOP), { address: '9 Elsewhere' }));
+  });
+
+  it('refuses an address change smuggled alongside a legitimate edit', async () => {
+    const db = env.authenticatedContext(OWNER).firestore();
+    await assertFails(
+      updateDoc(doc(db, SHOP), { name: 'Renamed', address: '9 Elsewhere' }),
+    );
+  });
+
+  it('refuses fabricated coordinates without a matching address change', async () => {
+    const db = env.authenticatedContext(OWNER).firestore();
+    await assertFails(updateDoc(doc(db, SHOP), { lat: 0, lng: 0, geohash: 's00000000w' }));
+  });
+
+  it('refuses a shop created with invented coordinates', async () => {
+    const db = env.authenticatedContext(OTHER).firestore();
+    await assertFails(
+      setDoc(doc(db, 'shops/shop9'), {
+        name: 'Already Placed',
+        ownerUid: OTHER,
+        plan: 'free',
+        exclusiveQueues: false,
+        suspended: false,
+        address: '1 Somewhere',
+        lat: 51.5,
+        lng: -0.12,
+        geohash: 'gcpvj0duqp',
+      }),
+    );
+  });
+
+  it('allows a shop created with an unplaced address', async () => {
+    const db = env.authenticatedContext(OTHER).firestore();
+    await assertSucceeds(
+      setDoc(doc(db, 'shops/shop9'), {
+        name: 'Fresh Shop',
+        ownerUid: OTHER,
+        plan: 'free',
+        exclusiveQueues: false,
+        suspended: false,
+        address: '1 Somewhere',
+        lat: null,
+        lng: null,
+        geohash: null,
       }),
     );
   });

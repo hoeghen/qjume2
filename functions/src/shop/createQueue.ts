@@ -3,8 +3,6 @@ import { type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { db } from '../lib/admin.js';
 import { fail } from '../lib/errors.js';
 import { requireCaller } from '../lib/auth.js';
-import { GEOCODING_SECRETS } from '../lib/secrets.js';
-import { geocodeAddress } from '../geocoding/index.js';
 import { takesNewCustomers } from '../../../src/lib/freeServices.js';
 import {
   QUEUE_CATEGORIES,
@@ -18,7 +16,6 @@ import {
 export interface CreateQueueRequest {
   shopId: string;
   name: string;
-  address: string;
   category: QueueCategory;
   maxSize: number;
   avgServiceTimeSeconds: number;
@@ -29,12 +26,6 @@ export interface CreateQueueRequest {
 
 export interface CreateQueueResult {
   queueId: string;
-  /**
-   * Null when the address could not be placed. The queue is still created and
-   * servable — it simply will not appear in distance-sorted results until the
-   * owner corrects the address.
-   */
-  geocoded: { lat: number; lng: number; formatted: string } | null;
 }
 
 const PENALTIES: NoShowPenalty[] = ['back', 'back3', 'back5'];
@@ -51,17 +42,15 @@ export async function performCreateQueue(
   callerUid: string,
   input: CreateQueueRequest,
 ): Promise<CreateQueueResult> {
-  const { shopId, name, address, category, maxSize, avgServiceTimeSeconds } =
-    input;
+  const { shopId, name, category, maxSize, avgServiceTimeSeconds } = input;
 
   const trimmedName = name?.trim() ?? '';
-  const trimmedAddress = address?.trim();
 
-  if (!shopId || !trimmedAddress) {
+  if (!shopId) {
     throw fail(
       'invalid-argument',
       'queue-not-found',
-      'shopId and address are required.',
+      'shopId is required.',
     );
   }
   if (!QUEUE_CATEGORIES.includes(category)) {
@@ -88,12 +77,6 @@ export async function performCreateQueue(
   const shopRef = firestore.doc(`shops/${shopId}`);
   const queuesRef = shopRef.collection('queues');
   const queueRef = queuesRef.doc();
-
-  // Geocode before opening the transaction: it is a network call, and a
-  // transaction body can be retried on contention. A failure here must not
-  // block creating the queue — an un-placed queue still serves customers at
-  // the counter.
-  const located = await geocodeAddress(trimmedAddress).catch(() => null);
 
   await firestore.runTransaction(async (tx: Transaction) => {
     const shopSnap = await tx.get(shopRef);
@@ -127,10 +110,12 @@ export async function performCreateQueue(
       description: input.description?.trim() || null,
       category,
       maxSize,
-      address: trimmedAddress,
-      lat: located?.lat ?? null,
-      lng: located?.lng ?? null,
-      geohash: located?.geohash ?? null,
+      // Every queue shares its shop's one location — copied down rather
+      // than geocoded again, the same denormalisation as `shopName`.
+      address: shop.address,
+      lat: shop.lat,
+      lng: shop.lng,
+      geohash: shop.geohash,
       avgServiceTimeSeconds,
       noShowPenalty: input.noShowPenalty,
       // A new queue is closed until the owner opens it deliberately.
@@ -149,16 +134,10 @@ export async function performCreateQueue(
     tx.set(queueRef, queue);
   });
 
-  return {
-    queueId: queueRef.id,
-    geocoded: located
-      ? { lat: located.lat, lng: located.lng, formatted: located.formatted }
-      : null,
-  };
+  return { queueId: queueRef.id };
 }
 
 export const createQueue = onCall<CreateQueueRequest, Promise<CreateQueueResult>>(
-  { secrets: GEOCODING_SECRETS },
   (request: CallableRequest<CreateQueueRequest>) =>
     performCreateQueue(db, requireCaller(request).uid, request.data),
 );

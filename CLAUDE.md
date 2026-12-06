@@ -430,6 +430,34 @@ kept unedited.
       why scanning does nothing), and hides the code outright once `closed`.
     Supersedes decision 2 and invariant 4's original heartbeat-based wording.
 
+20. **A shop has one address, not each of its queues its own.** In practice
+    every queue at a shop already sat at the same place — "most queues at
+    one shop share a location" was already true enough that `QueueFormRoute`
+    had to default a new queue's address to a sibling's. `Shop.address`/
+    `lat`/`lng`/`geohash` are now the one source of truth, changed only
+    through `updateShopAddress` (owner-only, in `src/routes/shop/components/
+    ShopAddress.tsx` — the same reveal-on-click shape as `RenameShop`, under
+    shop settings' advanced section). `Queue` keeps its own `address`/`lat`/
+    `lng`/`geohash` as a denormalised copy, exactly like `shopName` and
+    `shopSuspended`: discovery is one collection-group query over queues and
+    cannot afford a read per shop to place each one. `createQueue` copies
+    the shop's current fields onto a new queue rather than geocoding again;
+    `updateShopAddress` writes the shop and every one of its queues together
+    in one transaction, the same propagation `renameShopInTransaction` uses
+    for a rename. `updateQueue`/`QueueForm` no longer know about address at
+    all — editing it lives only in shop settings now.
+
+    **Geocoding runs only when the address text actually changed, or
+    nothing has ever been placed** — `updateShopAddress` compares the
+    submitted text against what's stored (the same `needsGeocode` check
+    `updateQueue` used to make for the queue's own address) and skips the
+    lookup, and the write, entirely when neither is true. A brand new shop's
+    address is written as plain text first (`createShop`'s direct write,
+    `lat`/`lng`/`geohash` left `null` — the rules refuse anything else on
+    creation) and geocoded by one `updateShopAddress` call right after,
+    which treats a still-`null` geohash as "never placed" even when the text
+    already matches.
+
 ## Architecture notes
 
 **`/s/:shopId` is the public shop page**, listing every queue at one shop. It
