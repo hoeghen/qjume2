@@ -446,7 +446,7 @@ export function ServingScreen({
             disabled={servingBusy}
             onClick={() => void stopServingNow()}
           >
-            {servingAction === 'stop' && <Spinner />} {t('shop.serving.stopServing')}
+            {t('shop.serving.stopServing')}
           </button>
         </div>
       ) : (
@@ -461,7 +461,7 @@ export function ServingScreen({
               disabled={servingBusy || !offline.online}
               onClick={() => void startServingNow()}
             >
-              {servingAction === 'start' && <Spinner />} {t('shop.serving.startServing')}
+              {t('shop.serving.startServing')}
             </button>
           </div>
         )
@@ -505,7 +505,7 @@ export function ServingScreen({
                   title={t('shop.serving.resetServiceTimeTitle')}
                   onClick={() => void resetServiceTimeNow()}
                 >
-                  {servingAction === 'reset' && <Spinner />} {t('shop.serving.resetServiceTime')}
+                  {t('shop.serving.resetServiceTime')}
                 </button>
               </>
             )}{' '}
@@ -546,7 +546,6 @@ export function ServingScreen({
           disabled={busy}
           onClick={() => advance('served')}
         >
-          {busyOutcome === 'served' && <Spinner />}{' '}
           {currentName ? t('shop.serving.doneNext') : t('shop.serving.callNext')}
         </button>
         <button
@@ -555,7 +554,7 @@ export function ServingScreen({
           disabled={busy || !currentName}
           onClick={() => advance('noShow')}
         >
-          {busyOutcome === 'noShow' && <Spinner />} {t('shop.serving.notHere')}
+          {t('shop.serving.notHere')}
         </button>
       </div>
 
@@ -601,7 +600,6 @@ export function ServingScreen({
             disabled={togglingBlockOnline}
             onClick={() => void toggleBlockOnline()}
           >
-            {togglingBlockOnline && <Spinner />}{' '}
             {t(q.blockOnline ? 'shop.serving.unblockOnline' : 'shop.serving.blockOnline')}
           </button>
         )}
@@ -619,7 +617,7 @@ export function ServingScreen({
         </button>
         {q.status === 'closed' ? (
           <button type="button" disabled={reopening} onClick={() => void reopen()}>
-            {reopening && <Spinner />} {t('shop.serving.openQueue')}
+            {t('shop.serving.openQueue')}
           </button>
         ) : (
           <button
@@ -652,7 +650,7 @@ export function ServingScreen({
             }
           }}
         >
-          {servingAction === 'leave' && !confirmSwitch && <Spinner />} {t('shop.serving.changeStation')}
+          {t('shop.serving.changeStation')}
         </button>
       </footer>
 

@@ -200,7 +200,6 @@ export function StationPicker({
                   disabled={busy}
                   onClick={() => void takeover(s)}
                 >
-                  {activeAction === `takeover:${s.id}` && <Spinner />}{' '}
                   {t('shop.stationPicker.takeover')}
                 </button>
                 <button
@@ -231,7 +230,6 @@ export function StationPicker({
                   disabled={busy}
                   onClick={() => void remove(s.id, heldElsewhere)}
                 >
-                  {activeAction === `delete:${s.id}` && <Spinner />}{' '}
                   {t(heldElsewhere ? 'shop.stationPicker.deleteAnyway' : 'shop.stationPicker.delete')}
                 </button>
                 <button type="button" className="secondary" disabled={busy} onClick={() => setConfirmDelete(null)}>
@@ -249,7 +247,7 @@ export function StationPicker({
                   busyElsewhereWithCustomer(s) ? setConfirmTakeover(s.id) : void claim(s.id)
                 }
               >
-                {activeAction === `claim:${s.id}` && <Spinner />} {name}
+                {name}
               </button>
               {deletable && (
                 <button
@@ -271,7 +269,6 @@ export function StationPicker({
           disabled={busy}
           onClick={() => void claim()}
         >
-          {activeAction === 'claim:new' && <Spinner />}{' '}
           {stations?.length
             ? t('shop.stationPicker.openAnother')
             : t('shop.stationPicker.openFirst')}

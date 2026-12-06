@@ -8,7 +8,6 @@ import { ticketContactDoc } from '../../../lib/firestore/index.js';
 import { useDoc } from '../../../lib/hooks/useFirestore.js';
 import { formatWaitCompact } from '../../../lib/format.js';
 import { useT } from '../../../lib/i18n/LanguageContext.js';
-import { Spinner } from '../../../components/Spinner.js';
 import type { Ticket } from '../../../types/index.js';
 
 type WaitingTicket = Ticket & { id: string };
@@ -122,7 +121,7 @@ export function UpcomingList({
                   })
                 }
               >
-                {pending === `relink:${ticket.id}` && <Spinner />} {t('shop.upcomingList.relink')}
+                {t('shop.upcomingList.relink')}
               </button>
               <button
                 type="button"
@@ -136,7 +135,7 @@ export function UpcomingList({
                   )
                 }
               >
-                {pending === `remove:${ticket.id}` && <Spinner />} {t('shop.upcomingList.remove')}
+                {t('shop.upcomingList.remove')}
               </button>
             </span>
           </li>

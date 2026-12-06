@@ -18,7 +18,6 @@ import {
 } from '../../lib/freeServices.js';
 import type { Shop } from '../../types/index.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
-import { Spinner } from '../../components/Spinner.js';
 import { DeleteShopDialog } from '../shop/components/DeleteShopDialog.js';
 
 /**
@@ -127,7 +126,6 @@ export function AdminShopDetail() {
 
       <div className="row tight">
         <button type="button" disabled={busy} onClick={toggleSuspension}>
-          {action === 'suspend' && <Spinner />}{' '}
           {s.suspended ? t('admin.shopDetail.reinstate') : t('admin.shopDetail.suspend')}
         </button>
         <button
@@ -176,7 +174,7 @@ export function AdminShopDetail() {
 
         <div className="row">
           <button type="submit" disabled={busy}>
-            {action === 'save' && <Spinner />} {t('common.save')}
+            {t('common.save')}
           </button>
         </div>
       </form>
@@ -292,7 +290,7 @@ function FreeServicesAdmin({ shopId, shop }: { shopId: string; shop: Shop }) {
           required
         />
         <button type="submit" disabled={busy}>
-          {busy && <Spinner />} {t('admin.freeServices.grant')}
+          {t('admin.freeServices.grant')}
         </button>
       </form>
       {granted !== null && (

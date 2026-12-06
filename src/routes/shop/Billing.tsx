@@ -162,7 +162,7 @@ export function Billing() {
           for a shop that has never checked out. */}
       {shop.data.stripeCustomerId && (
         <button type="button" className="link" disabled={busy} onClick={openPortal}>
-          {action === 'portal' && <Spinner />} {t('shop.billing.viewInvoices')}
+          {t('shop.billing.viewInvoices')}
         </button>
       )}
 
@@ -205,7 +205,6 @@ export function Billing() {
               disabled={busy || !acceptedTerms}
               onClick={() => changePlan('paid')}
             >
-              {action === 'subscribe' && <Spinner />}{' '}
               {t('shop.billing.subscribe', { price: SUBSCRIPTION_PRICE_DKK })}
             </button>
           </div>
@@ -222,7 +221,7 @@ export function Billing() {
             disabled={busy}
             onClick={() => changePlan('free')}
           >
-            {action === 'cancel' && <Spinner />} {t('shop.billing.moveToFree')}
+            {t('shop.billing.moveToFree')}
           </button>
         </>
       )}

@@ -7,7 +7,6 @@ import { isIos, isStandalone } from '../../../lib/platform.js';
 import { parseTransfer } from '../../../lib/transfer.js';
 import { useLocalizedNavigate } from '../../../lib/i18n/LocalizedLink.js';
 import { useT } from '../../../lib/i18n/LanguageContext.js';
-import { Spinner } from '../../../components/Spinner.js';
 
 /**
  * The Home Screen app's half of moving a place across from Safari.
@@ -62,7 +61,7 @@ export function ContinueFromSafari() {
   return (
     <div className="notice continue-from-safari">
       <button type="button" className="secondary" disabled={busy} onClick={paste}>
-        {busy && <Spinner />} {busy ? t('continueFromSafari.moving') : t('continueFromSafari.button')}
+        {busy ? t('continueFromSafari.moving') : t('continueFromSafari.button')}
       </button>
       {failed ? (
         <p className="hint" role="alert">

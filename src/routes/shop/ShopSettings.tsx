@@ -14,7 +14,6 @@ import { deviceId } from '../../lib/device.js';
 import { LocalizedLink } from '../../lib/i18n/LocalizedLink.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
 import { tillLabel } from '../../lib/tills.js';
-import { Spinner } from '../../components/Spinner.js';
 import { RenameShop } from './components/RenameShop.js';
 import { ShopAddress } from './components/ShopAddress.js';
 import { DeleteShopDialog } from './components/DeleteShopDialog.js';
@@ -152,7 +151,6 @@ export function ShopSettings() {
                       disabled={busy}
                       onClick={() => remove(member.id)}
                     >
-                      {staffAction === `remove:${member.id}` && <Spinner />}{' '}
                       {t('shop.settings.remove')}
                     </button>
                     <button
@@ -216,7 +214,7 @@ export function ShopSettings() {
             <p className="hint">{t('shop.settings.addHint')}</p>
             <div className="row tight">
               <button type="submit" disabled={busy}>
-                {staffAction === 'add' && <Spinner />} {t('shop.settings.add')}
+                {t('shop.settings.add')}
               </button>
               <button
                 type="button"
@@ -272,7 +270,6 @@ export function ShopSettings() {
                       disabled={tillBusy}
                       onClick={() => removeTill(s.id, heldElsewhere)}
                     >
-                      {tillAction === `delete:${s.id}` && <Spinner />}{' '}
                       {t(
                         heldElsewhere
                           ? 'shop.stationPicker.deleteAnyway'
@@ -323,7 +320,7 @@ export function ShopSettings() {
             disabled={tillBusy}
             onClick={addTill}
           >
-            {tillAction === 'add' && <Spinner />} {t('shop.settings.addTill')}
+            {t('shop.settings.addTill')}
           </button>
           {tillError && (
             <p className="error" role="alert">
@@ -339,7 +336,7 @@ export function ShopSettings() {
               onChange={(e) => toggleExclusive(e.target.checked)}
             />
             <span>
-              {exclusiveBusy && <Spinner />} {t('shop.settings.exclusiveLabel')}
+              {t('shop.settings.exclusiveLabel')}
             </span>
           </label>
           {exclusiveError && (

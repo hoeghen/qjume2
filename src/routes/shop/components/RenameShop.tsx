@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { messageOf, renameShop } from '../../../lib/functions.js';
 import { useT } from '../../../lib/i18n/LanguageContext.js';
-import { Spinner } from '../../../components/Spinner.js';
 
 /**
  * The shop's name as a heading, with a quiet way to change it.
@@ -73,7 +72,7 @@ export function RenameShop({
       />
       <div className="row tight">
         <button type="submit" disabled={busy}>
-          {busy && <Spinner />} {t('shop.renameShop.save')}
+          {t('shop.renameShop.save')}
         </button>
         <button type="button" className="secondary" disabled={busy} onClick={() => setEditing(false)}>
           {t('shop.renameShop.cancel')}
