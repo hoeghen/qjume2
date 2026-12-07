@@ -12,6 +12,7 @@ import { useAuth } from '../lib/hooks/useAuth.js';
 import { useCollection } from '../lib/hooks/useFirestore.js';
 import { shopsOwnedBy } from '../lib/firestore/queries.js';
 import { signOut } from '../lib/auth.js';
+import { resetAdConsent } from '../lib/adConsent.js';
 
 /**
  * Each language's own name for itself. The switch shows the language you
@@ -53,6 +54,7 @@ export function AppHeader() {
   // page, which is what e-handelsloven § 7 asks of "permanently reachable".
   const info = <InfoItem />;
   const industries = <IndustriesItem />;
+  const privacySettings = <PrivacySettingsItem />;
 
   // The landing page carries the mark at full size already, so it gets the
   // menu alone: the language switch, Info and the platform admin's way in,
@@ -64,6 +66,7 @@ export function AppHeader() {
           {languageSwitch}
           {industries}
           {info}
+          {privacySettings}
           <Link to={withLocale('/admin', locale)}>Admin</Link>
           <SignOutItem />
         </AppMenu>
@@ -87,6 +90,7 @@ export function AppHeader() {
         <AppMenu>
           {languageSwitch}
           {info}
+          {privacySettings}
           <ShopOwnerItems />
           <SignOutItem />
         </AppMenu>
@@ -103,6 +107,7 @@ export function AppHeader() {
         {languageSwitch}
         {industries}
         {info}
+        {privacySettings}
         <SignOutItem />
       </AppMenu>
     </header>
@@ -121,6 +126,20 @@ function IndustriesItem() {
   const { t } = useT();
   const locale = detectLocaleFromPath(useLocation().pathname);
   return <Link to={withLocale('/brancher', locale)}>{t('menu.industries')}</Link>;
+}
+
+/**
+ * The way back to the ad-consent banner (src/lib/adConsent.ts) for anyone
+ * who wants to change their answer — clearing the stored decision is all
+ * this does; the banner itself reappears because it listens for that.
+ */
+function PrivacySettingsItem() {
+  const { t } = useT();
+  return (
+    <button type="button" onClick={() => resetAdConsent()}>
+      {t('menu.privacySettings')}
+    </button>
+  );
 }
 
 /**

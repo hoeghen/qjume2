@@ -50,6 +50,7 @@ export function Privacy() {
           <li>{t('legal.privacy.s2Item2')}</li>
           <li>{t('legal.privacy.s2Item3')}</li>
           <li>{t('legal.privacy.s2Item4')}</li>
+          <li>{t('legal.privacy.s2Item5')}</li>
         </ul>
 
         <h2>{t('legal.privacy.s3Heading')}</h2>
@@ -70,6 +71,10 @@ export function Privacy() {
           <li>
             <strong>{t('legal.privacy.s3Item4Strong')}</strong>
             {t('legal.privacy.s3Item4Rest')}
+          </li>
+          <li>
+            <strong>{t('legal.privacy.s3Item5Strong')}</strong>
+            {t('legal.privacy.s3Item5Rest')}
           </li>
         </ul>
         <p>{t('legal.privacy.s3Body1')}</p>

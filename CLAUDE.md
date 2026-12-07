@@ -470,9 +470,19 @@ kept unedited.
     (`src/lib/adConsent.ts`, `localStorage`) and never asked again; accepting
     loads the script and calls `gtag('config', ...)` there and then,
     `resumeAdConsent()` does the same at startup (`main.tsx`) for a returning
-    visitor who already said yes. `ShopWelcome`'s conversion event
-    (`window.gtag?.(...)`) needed no change — it already no-ops safely
-    whenever `gtag` was never loaded.
+    visitor who already said yes. `ShopWelcome`'s conversion event is gated
+    by `canTrack()` (checked at the call site, not just at load time), so
+    withdrawing consent after having accepted stops it even though the
+    already-loaded script itself cannot be unloaded.
+
+    **"Privacy settings" in the ☰ menu (every page) reopens the banner.**
+    It calls `resetAdConsent()`, which only clears the stored decision;
+    `AdConsentBanner` reappears because it subscribes to that change
+    (`onAdConsentChange`), the same shape `src/lib/install.ts` already uses
+    for its own listeners. The privacy policy (`legal.privacy` in
+    `da.ts`/`en.ts`) names Google Ads as a processor and points here to
+    change your mind — it used to claim "no advertising identifiers"
+    unconditionally, which stopped being true the moment this existed.
 
 ## Architecture notes
 
