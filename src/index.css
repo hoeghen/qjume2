@@ -1542,6 +1542,31 @@ a.button[aria-busy='true']::before {
     calc(env(safe-area-inset-left) + clamp(16px, 4vw, 56px));
 }
 
+/* The ad-consent banner — a white card (it carries a link, same as a
+   dialog) pinned the same way .join-actions is, so it sits above whatever
+   screen is showing rather than pushing its layout around. */
+.ad-consent-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 15;
+  background: var(--card);
+  color: var(--card-fg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 0.2);
+  padding:
+    14px
+    calc(env(safe-area-inset-right) + clamp(16px, 4vw, 56px))
+    calc(env(safe-area-inset-bottom) + 14px)
+    calc(env(safe-area-inset-left) + clamp(16px, 4vw, 56px));
+}
+.ad-consent-banner p { margin: 0; flex: 1 1 260px; font-size: 0.92rem; }
+
 /* The landing page's quiet menu: language switch and the admin's way in. */
 .app-menu { position: relative; }
 .app-menu-button {

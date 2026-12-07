@@ -458,6 +458,22 @@ kept unedited.
     which treats a still-`null` geohash as "never placed" even when the text
     already matches.
 
+21. **Google Ads tracking is opt-in, decided once.** The Ads conversion tag
+    (`gtag.js`) used to load unconditionally from `index.html` on every page.
+    It now loads only once a visitor has actually accepted
+    `AdConsentBanner.tsx`, shown exactly once — until answered, never again —
+    by a fixed bar at the foot of every page (`App.tsx`). Declining, or never
+    answering, means `gtag.js` is never fetched at all: no request to
+    `googletagmanager.com`, not even a cookie-less ping — a harder gate than
+    Google's own Consent Mode, deliberately, since nothing here needs the
+    library loaded before consent exists. The decision is stored once
+    (`src/lib/adConsent.ts`, `localStorage`) and never asked again; accepting
+    loads the script and calls `gtag('config', ...)` there and then,
+    `resumeAdConsent()` does the same at startup (`main.tsx`) for a returning
+    visitor who already said yes. `ShopWelcome`'s conversion event
+    (`window.gtag?.(...)`) needed no change — it already no-ops safely
+    whenever `gtag` was never loaded.
+
 ## Architecture notes
 
 **`/s/:shopId` is the public shop page**, listing every queue at one shop. It

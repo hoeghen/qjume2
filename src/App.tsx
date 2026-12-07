@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { AuthProvider } from './lib/hooks/useAuth.js';
 import { AppHeader } from './components/AppHeader.js';
 import { PageNameBadge } from './components/PageNameBadge.js';
+import { AdConsentBanner } from './components/AdConsentBanner.js';
 import { LanguageProvider } from './lib/i18n/LanguageContext.js';
 import { detectLocaleFromPath, stripLocale } from './lib/i18n/locale.js';
 import { applyPageMeta, defaultPageMeta } from './lib/pageMeta.js';
@@ -36,6 +37,7 @@ export function App() {
           <AppHeader />
           <Outlet />
           <PageNameBadge />
+          <AdConsentBanner />
         </div>
       </LanguageProvider>
     </AuthProvider>

@@ -76,6 +76,13 @@ export const da: DeepPartial<typeof en> = {
     signedInAsOwner: 'Logget ind som {name} (ejer)',
   },
 
+  adConsent: {
+    body: 'Vi vil gerne bruge Google Ads til at se, hvordan folk finder Qjume.',
+    privacyLink: 'Privatlivspolitik',
+    decline: 'Nej tak',
+    accept: 'Tillad',
+  },
+
   splash: {
     moreToggle: 'Vil du vide mere?',
     lede: 'Se ventetiden, inden du tager af sted. Tilslut dig en kø hvor som helst — ingen login nødvendig.',

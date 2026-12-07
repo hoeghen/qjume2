@@ -7,6 +7,12 @@ import './index.css';
 import './lib/install.js';
 // Imported for its side effect: keeps an installed app on the latest build.
 import './lib/appUpdate.js';
+import { resumeAdConsent } from './lib/adConsent.js';
+
+// A returning visitor who already accepted the ad-consent banner keeps
+// being tracked without seeing it again; one who hasn't answered yet (or
+// declined) loads nothing — see AdConsentBanner.tsx.
+resumeAdConsent();
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Root element #root not found');

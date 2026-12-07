@@ -2,12 +2,9 @@ import { useEffect } from 'react';
 import { LocalizedLink } from '../../lib/i18n/LocalizedLink.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
 import { Spinner } from '../../components/Spinner.js';
-
-declare global {
-  interface Window {
-    gtag?: (...args: unknown[]) => void;
-  }
-}
+// Window.gtag's type is declared there. The call below no-ops safely when
+// the ad-consent banner was declined or never answered, since gtag.js was
+// then never loaded at all — see src/lib/adConsent.ts.
 
 const JUST_CREATED_KEY = 'qjume.justCreatedShop';
 
