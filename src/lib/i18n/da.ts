@@ -71,6 +71,7 @@ export const da: DeepPartial<typeof en> = {
     plan: 'Abonnement',
     info: 'Info',
     industries: 'Brancher',
+    privacySettings: 'Privatlivsindstillinger',
     signOut: 'Log ud',
     signedInAs: 'Logget ind som {name}',
     signedInAsOwner: 'Logget ind som {name} (ejer)',
@@ -748,7 +749,7 @@ export const da: DeepPartial<typeof en> = {
 
     privacy: {
       title: 'Privatlivspolitik',
-      lastUpdated: 'Sidst opdateret: 16. oktober 2026',
+      lastUpdated: 'Sidst opdateret: 7. december 2026',
       introBefore: 'Bitwork (CVR 37653837, Raagaards Alle 15, 2791 Dragør) ("vi", "os") er dataansvarlig for personoplysninger indsamlet gennem Qjume. Denne politik forklarer, hvad vi indsamler, hvorfor, og hvad du kan gøre ved det. Spørgsmål eller anmodninger: ',
       introAfter: '.',
 
@@ -760,13 +761,14 @@ export const da: DeepPartial<typeof en> = {
       s1Para3Strong: 'Placering.',
       s1Para3Rest: ' Hvis du tillader det, bruges din browsers placering til at sortere søgeresultater efter afstand og gemmes kun på din egen enhed (i lokal browserlagring) for at fremskynde dit næste besøg — vi gemmer den ikke på vores servere eller knytter den til din konto.',
       s1Para4Strong: 'Vi indsamler ikke',
-      s1Para4Rest: ' mere end ovenstående: ingen sporing af din aktivitet uden for appen, ingen reklame-id’er, intet salg af personoplysninger til nogen.',
+      s1Para4Rest: ' mere end ovenstående som udgangspunkt: ingen sporing af din aktivitet uden for appen, intet salg af personoplysninger til nogen. Den ene undtagelse er måling via Google Ads, og kun hvis du siger ja til det — se "Hvem der ellers ser det" nedenfor.',
 
       s2Heading: '2. Hvorfor vi bruger det, og på hvilket grundlag',
       s2Item1: 'At drive den kø, du tilsluttede dig, og fortælle dig, når det er din tur — nødvendigt for at levere den tjeneste, du bad om.',
       s2Item2: 'At lade en Butiks personale kalde en ventende kunde ved navn, og lade en kunde tælle sin egen plads — samme nødvendighed, og det er grunden til, at en kundes valgte navn (ikke deres kontaktoplysninger) er synligt for Butikkens personale og for monitoren i butikken.',
       s2Item3: 'At fakturere en Butiks betalte abonnement — nødvendigt for at opfylde den kontrakt.',
       s2Item4: 'At overholde vores egne juridiske forpligtelser, såsom at føre optegnelser, som skattelovgivningen kræver.',
+      s2Item5: 'At måle, hvordan folk finder Qjume, og opbygge målgrupper til vores egne annoncer — kun med dit samtykke, som vi spørger om én gang ved dit første besøg. Du kan til enhver tid ændre dit svar under "Privatlivsindstillinger" i ☰-menuen.',
 
       s3Heading: '3. Hvem ellers ser det',
       s3Intro: 'Vi bruger et lille antal databehandlere til at drive Tjenesten, hver bundet af sine egne databehandlingsvilkår:',
@@ -778,6 +780,8 @@ export const da: DeepPartial<typeof en> = {
       s3Item3Rest: ' — sender de e-mailnotifikationer, du bad om (en statusopdatering, en kvittering).',
       s3Item4Strong: 'OpenCage',
       s3Item4Rest: ' — omdanner en Butiks adresse til kortkoordinater, når den oprettes eller redigeres. Kun adresseteksten sendes; ingen kundedata.',
+      s3Item5Strong: 'Google Ads',
+      s3Item5Rest: ' — indlæses kun, hvis du accepterer banneret, der vises ved dit første besøg (eller allerede havde accepteret det ved et tidligere besøg); afviser du, eller svarer du slet ikke, bliver der aldrig sendt noget til det. Når det er accepteret, kan det sætte sine egne cookies eller id’er på din enhed, under Googles egen privatlivspolitik, for at måle, hvordan folk finder Qjume, og opbygge målgrupper til annoncering. Du kan til enhver tid ændre dit svar under "Privatlivsindstillinger" i ☰-menuen.',
       s3Body1: 'Nogle af disse behandler data uden for Det Europæiske Økonomiske Samarbejdsområde. Hvor det sker, er det under en mekanisme, loven anerkender for den overførsel, såsom EU’s standardkontraktbestemmelser.',
       s3Body2: 'En Butiks personale kan se de offentlige detaljer for billetter i deres egen kø — en kundes valgte visningsnavn og plads i køen, aldrig en anden Butiks data og aldrig en kundes e-mail eller telefon, medmindre kunden kontakter dem direkte.',
 

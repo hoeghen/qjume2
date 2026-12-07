@@ -1,15 +1,18 @@
-import { useState } from 'react';
-import { acceptAdConsent, adConsent, declineAdConsent } from '../lib/adConsent.js';
+import { useEffect, useState } from 'react';
+import { acceptAdConsent, adConsent, declineAdConsent, onAdConsentChange } from '../lib/adConsent.js';
 import { LocalizedLink } from '../lib/i18n/LocalizedLink.js';
 import { useT } from '../lib/i18n/LanguageContext.js';
 
 /**
  * Shown once, until answered — a visitor who has already accepted or
- * declined (see src/lib/adConsent.ts) never sees it again.
+ * declined (see src/lib/adConsent.ts) never sees it again, unless "Privacy
+ * settings" in the ☰ menu clears that decision to let them change it.
  */
 export function AdConsentBanner() {
   const { t } = useT();
   const [answered, setAnswered] = useState(() => adConsent() !== null);
+
+  useEffect(() => onAdConsentChange(() => setAnswered(adConsent() !== null)), []);
 
   if (answered) return null;
 
@@ -20,23 +23,10 @@ export function AdConsentBanner() {
         <LocalizedLink to="/privacy">{t('adConsent.privacyLink')}</LocalizedLink>
       </p>
       <div className="row tight">
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => {
-            declineAdConsent();
-            setAnswered(true);
-          }}
-        >
+        <button type="button" className="secondary" onClick={() => declineAdConsent()}>
           {t('adConsent.decline')}
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            acceptAdConsent();
-            setAnswered(true);
-          }}
-        >
+        <button type="button" onClick={() => acceptAdConsent()}>
           {t('adConsent.accept')}
         </button>
       </div>

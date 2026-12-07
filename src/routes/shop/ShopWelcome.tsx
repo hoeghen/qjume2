@@ -2,9 +2,7 @@ import { useEffect } from 'react';
 import { LocalizedLink } from '../../lib/i18n/LocalizedLink.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
 import { Spinner } from '../../components/Spinner.js';
-// Window.gtag's type is declared there. The call below no-ops safely when
-// the ad-consent banner was declined or never answered, since gtag.js was
-// then never loaded at all — see src/lib/adConsent.ts.
+import { canTrack } from '../../lib/adConsent.js';
 
 const JUST_CREATED_KEY = 'qjume.justCreatedShop';
 
@@ -52,7 +50,11 @@ export function ShopWelcome({
   // right after a shop is actually created (see the flag functions above),
   // so its mount is itself the conversion event — the same moment the
   // Google-provided snippet would fire pasted into a page's own head.
+  // Checked here, not just at load time: withdrawing consent (see
+  // src/lib/adConsent.ts) must stop this even if gtag.js already loaded
+  // earlier in the same visit.
   useEffect(() => {
+    if (!canTrack()) return;
     window.gtag?.('event', 'conversion', {
       send_to: 'AW-18611166531/kqySCP7DvcQdEMO6v6pF',
       value: 1.0,

@@ -74,6 +74,7 @@ export const en = {
     plan: 'Plan',
     info: 'Info',
     industries: 'Industries',
+    privacySettings: 'Privacy settings',
     signOut: 'Sign out',
     signedInAs: 'Signed in as {name}',
     signedInAsOwner: 'Signed in as {name} (owner)',
@@ -753,7 +754,7 @@ export const en = {
 
     privacy: {
       title: 'Privacy Policy',
-      lastUpdated: 'Last updated: 16 October 2026',
+      lastUpdated: 'Last updated: 7 December 2026',
       introBefore: 'Bitwork (CVR 37653837, Raagaards Alle 15, 2791 Dragør) (“we”, “us”) is the data controller for personal data collected through Qjume. This policy explains what we collect, why, and what you can do about it. Questions or requests: ',
       introAfter: '.',
 
@@ -765,13 +766,14 @@ export const en = {
       s1Para3Strong: 'Location.',
       s1Para3Rest: ' If you allow it, your browser’s location is used to sort search results by distance and is kept only on your own device (in local browser storage) to speed up your next visit — we do not store it on our servers or attach it to your account.',
       s1Para4Strong: 'We do not collect',
-      s1Para4Rest: ' more than the above: no tracking of your activity outside the app, no advertising identifiers, no sale of personal data to anyone.',
+      s1Para4Rest: ' more than the above by default: no tracking of your activity outside the app, no sale of personal data to anyone. The one exception is Google Ads measurement, and only once you say yes to it — see “Who else sees it” below.',
 
       s2Heading: '2. Why we use it, and on what basis',
       s2Item1: 'Running the Queue you joined, and telling you when it’s your turn — necessary to provide the service you asked for.',
       s2Item2: 'Letting a Shop’s staff call a waiting customer by name, and letting a customer count their own place — the same necessity, and it is why a customer’s chosen name (not their contact details) is visible to Shop staff and to the in-shop screen.',
       s2Item3: 'Billing a Shop’s paid plan — necessary to perform that contract.',
       s2Item4: 'Meeting our own legal obligations, such as keeping records tax law requires.',
+      s2Item5: 'Measuring how people find Qjume and building audiences for our own ads — only with your consent, asked once on your first visit. Change your answer any time from “Privacy settings” in the ☰ menu.',
 
       s3Heading: '3. Who else sees it',
       s3Intro: 'We use a small number of processors to run the Service, each bound by its own data processing terms:',
@@ -783,6 +785,8 @@ export const en = {
       s3Item3Rest: ' — sends the email notifications you asked for (a milestone update, a receipt).',
       s3Item4Strong: 'OpenCage',
       s3Item4Rest: ' — turns a Shop’s address into map coordinates when it is created or edited. Only the address text is sent; no customer data.',
+      s3Item5Strong: 'Google Ads',
+      s3Item5Rest: ' — loaded only once you accept the banner shown on your first visit (or had already accepted on an earlier one); declining, or never answering, means nothing is ever sent to it. Once accepted, it may set its own cookies or identifiers on your device, under Google’s own privacy policy, to measure how people find Qjume and to build advertising audiences. Change your answer any time from “Privacy settings” in the ☰ menu.',
       s3Body1: 'Some of these process data outside the European Economic Area. Where that happens, it is under a mechanism the law recognises for that transfer, such as the EU Standard Contractual Clauses.',
       s3Body2: 'A Shop’s staff can see the public details of tickets in their own Queue — a customer’s chosen display name and place in line, never another Shop’s data and never a customer’s email or phone unless the customer contacts them directly.',
 

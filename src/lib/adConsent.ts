@@ -23,15 +23,42 @@ export function adConsent(): AdConsent | null {
   }
 }
 
-function rememberAdConsent(value: AdConsent): void {
+function rememberAdConsent(value: AdConsent | null): void {
   try {
-    window.localStorage.setItem(CONSENT_KEY, value);
+    if (value === null) window.localStorage.removeItem(CONSENT_KEY);
+    else window.localStorage.setItem(CONSENT_KEY, value);
   } catch {
     // Not fatal: the banner just asks again next visit.
   }
+  changed();
+}
+
+const listeners = new Set<() => void>();
+function changed(): void {
+  for (const listener of listeners) listener();
+}
+
+/**
+ * Re-render when the stored decision changes — including from somewhere
+ * other than the banner itself, such as "Privacy settings" in the ☰ menu
+ * resetting it. Returns an unsubscribe function.
+ */
+export function onAdConsentChange(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
 }
 
 let loaded = false;
+
+/**
+ * Whether a tracked event (ShopWelcome's conversion call) may actually fire
+ * right now — checked at the call site, not just at load time, so
+ * withdrawing consent after having accepted stops future events even though
+ * the already-loaded script itself cannot be unloaded.
+ */
+export function canTrack(): boolean {
+  return adConsent() === 'granted';
+}
 
 /**
  * Loads Google's gtag.js and wires up the Ads conversion tag — never called
@@ -69,4 +96,14 @@ export function acceptAdConsent(): void {
 /** The banner's "No thanks" button. Nothing is ever loaded. */
 export function declineAdConsent(): void {
   rememberAdConsent('denied');
+}
+
+/**
+ * "Privacy settings" in the ☰ menu — clears the stored decision so the
+ * banner asks again, the same way it did on the very first visit. The
+ * already-loaded script (if any) cannot be unloaded, but `canTrack()`
+ * going back to false is what actually stops anything further being sent.
+ */
+export function resetAdConsent(): void {
+  rememberAdConsent(null);
 }
