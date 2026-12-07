@@ -79,6 +79,14 @@ export const en = {
     signedInAsOwner: 'Signed in as {name} (owner)',
   },
 
+  /** Shown once, until answered — see src/lib/adConsent.ts. */
+  adConsent: {
+    body: 'We’d like to use Google Ads to see how people find Qjume.',
+    privacyLink: 'Privacy policy',
+    decline: 'No thanks',
+    accept: 'Allow',
+  },
+
   splash: {
     moreToggle: 'Want to know more?',
     lede: 'See the wait before you go. Join any queue from anywhere — no login required.',
