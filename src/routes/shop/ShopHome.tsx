@@ -46,6 +46,12 @@ export function ShopHome() {
     }
     return choseCreate();
   });
+  // CreateShop's own write lands (and this flips `owned` on) well before the
+  // rest of its work — geocoding, the solo queue, opening it — finishes.
+  // Without this, the switch below to the ordinary queue list would happen
+  // the instant the shop doc appears, flashing it before CreateShop's own
+  // navigate to /shop/welcome. See CreateShop's onCreatingChange.
+  const [creatingShop, setCreatingShop] = useState(false);
   const { data: ownedShops, loading: ownedLoading } = useCollection(
     user ? shopsOwnedBy(user.uid) : null,
     user ? `shops-of/${user.uid}` : 'no-user',
@@ -91,7 +97,7 @@ export function ShopHome() {
   }
 
   const owned = ownedShops?.[0];
-  if (owned) {
+  if (owned && !creatingShop) {
     return (
       <Outlet
         context={{ shopId: owned.id, shopName: owned.name, isOwner: true }}
@@ -117,5 +123,5 @@ export function ShopHome() {
   if (!pastWelcome) {
     return <BusinessWelcome onCreate={() => setPastWelcome(true)} />;
   }
-  return <CreateShop ownerUid={user.uid} />;
+  return <CreateShop ownerUid={user.uid} onCreatingChange={setCreatingShop} />;
 }

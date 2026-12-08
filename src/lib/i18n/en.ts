@@ -385,6 +385,7 @@ export const en = {
       addressLabel: 'Address',
       addressHint: 'Used for your first queue — this is what customers see and search by. You can add more queues afterwards.',
       submit: 'Create shop',
+      creating: 'Creating your shop…',
     },
 
     queueList: {

@@ -380,6 +380,7 @@ export const da: DeepPartial<typeof en> = {
       addressLabel: 'Adresse',
       addressHint: 'Bruges til din første kø — det er her kunder ser og søger efter dig. Du kan tilføje flere køer bagefter.',
       submit: 'Opret butik',
+      creating: 'Opretter din butik…',
     },
 
     queueList: {
