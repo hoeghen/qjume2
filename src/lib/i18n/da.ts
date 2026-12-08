@@ -398,7 +398,7 @@ export const da: DeepPartial<typeof en> = {
 
     settings: {
       title: 'Butiksindstillinger',
-      back: '← Køer',
+      back: '← Butik',
       owner: 'Ejer: {email}',
       ownerOnly: 'Kun butikkens ejer kan ændre butiksindstillingerne.',
       staffTitle: 'Personale',

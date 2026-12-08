@@ -403,7 +403,7 @@ export const en = {
 
     settings: {
       title: 'Shop settings',
-      back: '← Queues',
+      back: '← Shop',
       owner: 'Owner: {email}',
       ownerOnly: 'Only the shop’s owner can change the shop settings.',
       staffTitle: 'Staff',
