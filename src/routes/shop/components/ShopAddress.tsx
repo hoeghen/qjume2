@@ -29,7 +29,6 @@ export function ShopAddress({
   if (!editing) {
     return (
       <div className="shop-address">
-        <h3>{t('shop.shopAddress.heading')}</h3>
         <p>{address}</p>
         <button
           type="button"
@@ -75,7 +74,6 @@ export function ShopAddress({
 
   return (
     <form className="shop-address stack" onSubmit={onSubmit}>
-      <h3>{t('shop.shopAddress.heading')}</h3>
       <label htmlFor="shop-address-input">{t('shop.shopAddress.label')}</label>
       <AddressField id="shop-address-input" name="address" defaultValue={address} required />
       <div className="row tight">
