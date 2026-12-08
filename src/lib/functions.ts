@@ -251,7 +251,6 @@ export const adminUpdateShop = callable<
   {
     shopId: string;
     name: string;
-    exclusiveQueues: boolean;
     profile?: { logo: string | null; hours: string | null; phone: string | null; description: string | null } | null;
   },
   void

@@ -58,7 +58,7 @@ describe('renaming a shop', () => {
     await performAdminUpdateShop(
       testDb,
       { uid: 'admin-uid', email: 'admin@example.com' },
-      { shopId: fx.shopId, name: 'Renamed by admin', exclusiveQueues: false },
+      { shopId: fx.shopId, name: 'Renamed by admin' },
     );
     expect(await queueShopNames(fx)).toEqual(['Renamed by admin', 'Renamed by admin']);
   });

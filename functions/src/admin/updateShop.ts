@@ -10,7 +10,6 @@ import type { Shop, ShopProfile } from '../../../src/types/index.js';
 export interface AdminUpdateShopRequest {
   shopId: string;
   name: string;
-  exclusiveQueues: boolean;
   profile?: ShopProfile | null;
 }
 
@@ -46,12 +45,10 @@ export async function performAdminUpdateShop(
 
     const before: Record<string, unknown> = {
       name: shop.name,
-      exclusiveQueues: shop.exclusiveQueues,
       profile: shop.profile ?? null,
     };
     const after: Record<string, unknown> = {
       name,
-      exclusiveQueues: input.exclusiveQueues === true,
       profile: input.profile ?? null,
     };
 

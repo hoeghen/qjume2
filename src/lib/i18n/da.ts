@@ -401,7 +401,6 @@ export const da: DeepPartial<typeof en> = {
       back: '← Køer',
       owner: 'Ejer: {email}',
       ownerOnly: 'Kun butikkens ejer kan ændre butiksindstillingerne.',
-      exclusiveLabel: 'Én billet per kunde på tværs af alle denne butiks køer',
       staffTitle: 'Personale',
       staffHint: 'Personale kan betjene køerne. De kan ikke ændre indstillinger eller se abonnementet.',
       noStaff: 'Intet personale endnu.',
@@ -418,7 +417,6 @@ export const da: DeepPartial<typeof en> = {
       tillAssigned: 'Tilknyttet en kø',
       tillUnassigned: 'Ledig',
       addTill: 'Tilføj kasse',
-      ticketingTitle: 'Billetter',
     },
 
     queueForm: {
@@ -656,7 +654,6 @@ export const da: DeepPartial<typeof en> = {
       suspendedHint: 'Hver kø nedenfor er skjult fra søgning og afviser nye deltagere, uanset hvad dens egen status siger. Personale kan stadig betjene alle, der allerede venter.',
       editShop: 'Rediger butik',
       nameLabel: 'Navn',
-      exclusiveLabel: 'Én billet per kunde på tværs af alle denne butiks køer',
       hoursLabel: 'Åbningstider (valgfrit)',
       phoneLabel: 'Telefon (valgfrit)',
       logoLabel: 'Logo-URL (valgfrit)',

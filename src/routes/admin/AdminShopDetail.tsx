@@ -65,7 +65,6 @@ export function AdminShopDetail() {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const name = String(form.get('name') ?? '');
-    const exclusiveQueues = form.get('exclusiveQueues') === 'on';
     const logo = String(form.get('logo') ?? '').trim() || null;
     const hours = String(form.get('hours') ?? '').trim() || null;
     const phone = String(form.get('phone') ?? '').trim() || null;
@@ -78,7 +77,6 @@ export function AdminShopDetail() {
     void adminUpdateShop({
       shopId,
       name,
-      exclusiveQueues,
       profile: hasProfile ? { logo, hours, phone, description } : null,
     })
       .then(() => setShopSaved(true))
@@ -145,15 +143,6 @@ export function AdminShopDetail() {
       <form onSubmit={onSaveShop} className="stack">
         <label htmlFor="name">{t('admin.shopDetail.nameLabel')}</label>
         <input id="name" name="name" defaultValue={s.name} required />
-
-        <label className="row tight">
-          <input
-            type="checkbox"
-            name="exclusiveQueues"
-            defaultChecked={s.exclusiveQueues}
-          />
-          {t('admin.shopDetail.exclusiveLabel')}
-        </label>
 
         <label htmlFor="hours">{t('admin.shopDetail.hoursLabel')}</label>
         <input id="hours" name="hours" defaultValue={s.profile?.hours ?? ''} />

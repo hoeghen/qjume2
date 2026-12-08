@@ -9,9 +9,9 @@ import type { QueueStatus, Shop, ShopOwner } from '../../types/index.js';
  *
  * Everything else about a queue goes through a Cloud Function, because it
  * needs a query, a secret, or trust the client does not have. These do not:
- * reopening, toggling online joining, and the exclusive-queues toggle are
- * single fields simple enough for the rules to check directly, and creating
- * a shop is the one document an owner brings into existence themselves.
+ * reopening and toggling online joining are single fields simple enough
+ * for the rules to check directly, and creating a shop is the one document
+ * an owner brings into existence themselves.
  */
 
 /**
@@ -46,17 +46,6 @@ export async function setBlockOnline(
 
 export async function createShop(ownerUid: string, shop: Shop): Promise<void> {
   await track(setDoc(doc(db, 'shops', ownerUid).withConverter(shopConverter), shop));
-}
-
-/** Whether a customer may hold a ticket in more than one of this shop's
- * queues at once. Lives in settings, not the create-shop form — it's a
- * detail most shops never need to think about, and the common case (one
- * ticket per customer) is the default. */
-export async function setExclusiveQueues(
-  shopId: string,
-  exclusiveQueues: boolean,
-): Promise<void> {
-  await track(updateDoc(doc(db, 'shops', shopId), { exclusiveQueues }));
 }
 
 /**

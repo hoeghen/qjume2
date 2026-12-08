@@ -484,6 +484,19 @@ kept unedited.
     change your mind — it used to claim "no advertising identifiers"
     unconditionally, which stopped being true the moment this existed.
 
+22. **A customer may always join more than one of a shop's queues.**
+    PRD 4.5 described an owner-facing "one ticket per customer across this
+    shop's queues" toggle (`Shop.exclusiveQueues`), and it shipped with a
+    checkbox in shop settings and the admin console — but `joinQueue` never
+    actually read it: the only check it ever made was "not already in *this*
+    queue" (`holderKey` is a hash of `queueId:uid`, not `shopId:uid`), so the
+    toggle changed nothing regardless of which way it was set. Rather than
+    build the enforcement the field implied, it's removed outright —
+    `exclusiveQueues` is gone from `Shop`, both toggles, both admin and
+    owner settings forms, and every write path. A customer joining several
+    of a shop's queues at once was already the real behavior; now it's the
+    only behavior, and there's no stored setting pretending otherwise.
+
 ## Architecture notes
 
 **`/s/:shopId` is the public shop page**, listing every queue at one shop. It

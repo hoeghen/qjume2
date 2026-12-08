@@ -406,7 +406,6 @@ export const en = {
       back: '← Queues',
       owner: 'Owner: {email}',
       ownerOnly: 'Only the shop’s owner can change the shop settings.',
-      exclusiveLabel: 'One ticket per customer across all of this shop’s queues',
       staffTitle: 'Staff',
       staffHint: 'Staff can serve the queues. They cannot change settings or see the subscription.',
       noStaff: 'No staff yet.',
@@ -423,7 +422,6 @@ export const en = {
       tillAssigned: 'Paired with a queue',
       tillUnassigned: 'Unassigned',
       addTill: 'Add a till',
-      ticketingTitle: 'Ticketing',
     },
 
     queueForm: {
@@ -661,7 +659,6 @@ export const en = {
       suspendedHint: 'Every queue below is hidden from discovery and refusing new joiners, whatever its own status says. Staff can still serve anyone already waiting.',
       editShop: 'Edit shop',
       nameLabel: 'Name',
-      exclusiveLabel: 'One ticket per customer across all of this shop’s queues',
       hoursLabel: 'Hours (optional)',
       phoneLabel: 'Phone (optional)',
       logoLabel: 'Logo URL (optional)',
