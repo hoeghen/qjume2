@@ -53,7 +53,6 @@ beforeEach(async () => {
       name: 'Shop',
       ownerUid: OWNER,
       plan: 'free',
-      exclusiveQueues: false,
       suspended: false,
       address: '1 Test Street',
       lat: null,
@@ -347,7 +346,6 @@ describe('the plan is not the owner’s to set', () => {
         name: 'Born Paid',
         ownerUid: OTHER,
         plan: 'paid',
-        exclusiveQueues: false,
       }),
     );
   });
@@ -359,7 +357,6 @@ describe('the plan is not the owner’s to set', () => {
         name: 'Generous',
         ownerUid: OTHER,
         plan: 'free',
-        exclusiveQueues: false,
         suspended: false,
         freeServicesGranted: 1_000_000,
       }),
@@ -373,7 +370,6 @@ describe('the plan is not the owner’s to set', () => {
         name: 'Honest Shop',
         ownerUid: OTHER,
         plan: 'free',
-        exclusiveQueues: false,
         suspended: false,
       }),
     );
@@ -386,7 +382,6 @@ describe('the plan is not the owner’s to set', () => {
         name: 'Born Suspended',
         ownerUid: OTHER,
         plan: 'free',
-        exclusiveQueues: false,
         suspended: true,
       }),
     );
@@ -394,9 +389,7 @@ describe('the plan is not the owner’s to set', () => {
 
   it('still lets the owner edit everything else', async () => {
     const db = env.authenticatedContext(OWNER).firestore();
-    await assertSucceeds(
-      updateDoc(doc(db, SHOP), { name: 'Renamed', exclusiveQueues: true }),
-    );
+    await assertSucceeds(updateDoc(doc(db, SHOP), { name: 'Renamed' }));
   });
 
   it('lets a free shop write its profile — the free plan is the whole app', async () => {
@@ -460,7 +453,6 @@ describe('a shop’s address and coordinates are not the owner’s to set direct
         name: 'Already Placed',
         ownerUid: OTHER,
         plan: 'free',
-        exclusiveQueues: false,
         suspended: false,
         address: '1 Somewhere',
         lat: 51.5,
@@ -477,7 +469,6 @@ describe('a shop’s address and coordinates are not the owner’s to set direct
         name: 'Fresh Shop',
         ownerUid: OTHER,
         plan: 'free',
-        exclusiveQueues: false,
         suspended: false,
         address: '1 Somewhere',
         lat: null,

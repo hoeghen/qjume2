@@ -26,10 +26,6 @@ export function CreateShop({ ownerUid }: { ownerUid: string }) {
           name: trimmedName,
           ownerUid,
           plan: 'free',
-          // Most shops never think about this; the one-ticket-per-customer
-          // default is right for the common case, and it's changeable later
-          // in shop settings for the shop that actually needs otherwise.
-          exclusiveQueues: true,
           suspended: false,
           stripeCustomerId: null,
           stripeSubscriptionId: null,

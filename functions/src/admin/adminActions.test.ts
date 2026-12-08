@@ -136,12 +136,11 @@ describe('suspendShop / reinstateShop', () => {
 
 describe('adminUpdateShop', () => {
   it('edits the shop and logs only the fields that changed', async () => {
-    const fx = await seedQueue({ name: 'Old Name', exclusiveQueues: false });
+    const fx = await seedQueue({ name: 'Old Name' });
 
     await performAdminUpdateShop(testDb, ADMIN, {
       shopId: fx.shopId,
       name: 'New Name',
-      exclusiveQueues: false,
     });
 
     expect((await shop(fx)).name).toBe('New Name');
@@ -158,7 +157,6 @@ describe('adminUpdateShop', () => {
     await performAdminUpdateShop(testDb, ADMIN, {
       shopId: fx.shopId,
       name: 'Renamed Shop',
-      exclusiveQueues: false,
       // @ts-expect-error -- plan is intentionally not part of this request
       plan: 'paid',
     });

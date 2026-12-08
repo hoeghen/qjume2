@@ -30,7 +30,6 @@ export function makeShop(overrides: Partial<Shop> = {}): Shop {
     name: 'Test Shop',
     ownerUid: OWNER_UID,
     plan: 'paid',
-    exclusiveQueues: false,
     suspended: false,
     stripeCustomerId: null,
     stripeSubscriptionId: null,

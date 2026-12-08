@@ -14,12 +14,6 @@ export interface Shop {
   ownerUid: string;
   plan: Plan;
   /**
-   * When true, a customer may hold a ticket in at most one of this shop's
-   * queues (parallel tills serving the same thing). When false, the queues are
-   * different services and may be joined together. See PRD 4.5.
-   */
-  exclusiveQueues: boolean;
-  /**
    * One location per shop — every queue beneath it shares it, geocoded once
    * here rather than separately on each. See `updateShopAddress`, the only
    * way to change it: it re-geocodes only when the text actually differs

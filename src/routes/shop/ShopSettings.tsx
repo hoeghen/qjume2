@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { useCollection, useDoc } from '../../lib/hooks/useFirestore.js';
 import { allStationsOf, staffOf } from '../../lib/firestore/queries.js';
 import { shopDoc, shopOwnerDoc } from '../../lib/firestore/paths.js';
-import { setExclusiveQueues } from '../../lib/firestore/writes.js';
 import {
   addStaff,
   addStation,
@@ -49,8 +48,6 @@ export function ShopSettings() {
   const [error, setError] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const [showDelete, setShowDelete] = useState(false);
-  const [exclusiveBusy, setExclusiveBusy] = useState(false);
-  const [exclusiveError, setExclusiveError] = useState<string | null>(null);
   // 'add', or `delete:${stationId}` — same reasoning as staffAction above.
   const [tillAction, setTillAction] = useState<string | null>(null);
   const tillBusy = tillAction !== null;
@@ -86,14 +83,6 @@ export function ShopSettings() {
       .then(() => setConfirmRemove(null))
       .catch((e: unknown) => setError(messageOf(e)))
       .finally(() => setStaffAction(null));
-  }
-
-  function toggleExclusive(checked: boolean) {
-    setExclusiveBusy(true);
-    setExclusiveError(null);
-    void setExclusiveQueues(shopId, checked)
-      .catch((e: unknown) => setExclusiveError(messageOf(e)))
-      .finally(() => setExclusiveBusy(false));
   }
 
   function addTill() {
@@ -331,26 +320,6 @@ export function ShopSettings() {
             {tillError && (
               <p className="error" role="alert">
                 {tillError}
-              </p>
-            )}
-          </div>
-
-          <div className="settings-section">
-            <h3>{t('shop.settings.ticketingTitle')}</h3>
-            <label className="checkbox">
-              <input
-                type="checkbox"
-                checked={shop.data?.exclusiveQueues ?? true}
-                disabled={exclusiveBusy || shop.loading}
-                onChange={(e) => toggleExclusive(e.target.checked)}
-              />
-              <span>
-                {t('shop.settings.exclusiveLabel')}
-              </span>
-            </label>
-            {exclusiveError && (
-              <p className="error" role="alert">
-                {exclusiveError}
               </p>
             )}
           </div>
