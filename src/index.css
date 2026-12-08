@@ -366,6 +366,16 @@ button.link.danger { color: var(--danger); }
 .advanced-settings[open] > summary::after { content: ' ▾'; }
 .advanced-settings .stack { margin-top: 8px; }
 
+/* Each group inside "Avancerede indstillinger" (address, queues, tills,
+   ticketing) gets its own heading and a hairline above it, the same
+   division .danger-zone already uses to set itself apart from the rest of
+   the page — otherwise four unrelated forms read as one long list. */
+.settings-section:not(:first-child) {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.settings-section h3 { margin: 0 0 4px; }
+
 .code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   letter-spacing: 0.12em;

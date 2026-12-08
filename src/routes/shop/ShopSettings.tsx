@@ -237,113 +237,123 @@ export function ShopSettings() {
       <details className="advanced-settings">
         <summary>{t('shop.queueForm.advanced')}</summary>
         <div className="stack">
-          {shop.data && <ShopAddress shopId={shopId} address={shop.data.address} />}
+          <div className="settings-section">
+            {shop.data && <ShopAddress shopId={shopId} address={shop.data.address} />}
+          </div>
 
-          <LocalizedLink className="button secondary" to="/shop/q/new">
-            {t('shop.queueList.newQueue')}
-          </LocalizedLink>
+          <div className="settings-section">
+            <h3>{t('shop.settings.queuesTitle')}</h3>
+            <LocalizedLink className="button secondary" to="/shop/q/new">
+              {t('shop.queueList.newQueue')}
+            </LocalizedLink>
+          </div>
 
-          <h3>{t('shop.settings.tillsTitle')}</h3>
-          {tills && tills.length === 0 && (
-            <p className="muted">{t('shop.queueList.noTills')}</p>
-          )}
-          <ul className="queue-list">
-            {tills?.map((s) => {
-              const name = tillLabel(s.label, locale);
-              const deletable = !s.serving && !s.currentTicketId;
-              const heldElsewhere =
-                Boolean(s.activeDeviceId) && s.activeDeviceId !== deviceId();
-              if (confirmDeleteTill === s.id) {
+          <div className="settings-section stack">
+            <h3>{t('shop.settings.tillsTitle')}</h3>
+            {tills && tills.length === 0 && (
+              <p className="muted">{t('shop.queueList.noTills')}</p>
+            )}
+            <ul className="queue-list">
+              {tills?.map((s) => {
+                const name = tillLabel(s.label, locale);
+                const deletable = !s.serving && !s.currentTicketId;
+                const heldElsewhere =
+                  Boolean(s.activeDeviceId) && s.activeDeviceId !== deviceId();
+                if (confirmDeleteTill === s.id) {
+                  return (
+                    <li key={s.id} className="till-row till-confirm">
+                      <span>
+                        {t(
+                          heldElsewhere
+                            ? 'shop.stationPicker.confirmDeleteHeld'
+                            : 'shop.stationPicker.confirmDelete',
+                          { name },
+                        )}
+                      </span>
+                      <button
+                        type="button"
+                        className="danger"
+                        disabled={tillBusy}
+                        onClick={() => removeTill(s.id, heldElsewhere)}
+                      >
+                        {t(
+                          heldElsewhere
+                            ? 'shop.stationPicker.deleteAnyway'
+                            : 'shop.stationPicker.delete',
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        className="secondary"
+                        disabled={tillBusy}
+                        onClick={() => setConfirmDeleteTill(null)}
+                      >
+                        {t('common.cancel')}
+                      </button>
+                    </li>
+                  );
+                }
                 return (
-                  <li key={s.id} className="till-row till-confirm">
-                    <span>
-                      {t(
-                        heldElsewhere
-                          ? 'shop.stationPicker.confirmDeleteHeld'
-                          : 'shop.stationPicker.confirmDelete',
-                        { name },
-                      )}
-                    </span>
-                    <button
-                      type="button"
-                      className="danger"
-                      disabled={tillBusy}
-                      onClick={() => removeTill(s.id, heldElsewhere)}
-                    >
-                      {t(
-                        heldElsewhere
-                          ? 'shop.stationPicker.deleteAnyway'
-                          : 'shop.stationPicker.delete',
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      className="secondary"
-                      disabled={tillBusy}
-                      onClick={() => setConfirmDeleteTill(null)}
-                    >
-                      {t('common.cancel')}
-                    </button>
+                  <li key={s.id} className="till-row">
+                    <div>
+                      <strong>{name}</strong>
+                      <span className="badge">
+                        {t(
+                          s.queueId
+                            ? 'shop.settings.tillAssigned'
+                            : 'shop.settings.tillUnassigned',
+                        )}
+                      </span>
+                    </div>
+                    {deletable && (
+                      <button
+                        type="button"
+                        className="link danger"
+                        disabled={tillBusy}
+                        aria-label={t('shop.stationPicker.deleteNamed', { name })}
+                        onClick={() => setConfirmDeleteTill(s.id)}
+                      >
+                        {t('shop.stationPicker.delete')}
+                      </button>
+                    )}
                   </li>
                 );
-              }
-              return (
-                <li key={s.id} className="till-row">
-                  <div>
-                    <strong>{name}</strong>
-                    <span className="badge">
-                      {t(
-                        s.queueId
-                          ? 'shop.settings.tillAssigned'
-                          : 'shop.settings.tillUnassigned',
-                      )}
-                    </span>
-                  </div>
-                  {deletable && (
-                    <button
-                      type="button"
-                      className="link danger"
-                      disabled={tillBusy}
-                      aria-label={t('shop.stationPicker.deleteNamed', { name })}
-                      onClick={() => setConfirmDeleteTill(s.id)}
-                    >
-                      {t('shop.stationPicker.delete')}
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-          <button
-            type="button"
-            className="secondary"
-            disabled={tillBusy}
-            onClick={addTill}
-          >
-            {t('shop.settings.addTill')}
-          </button>
-          {tillError && (
-            <p className="error" role="alert">
-              {tillError}
-            </p>
-          )}
+              })}
+            </ul>
+            <button
+              type="button"
+              className="secondary"
+              disabled={tillBusy}
+              onClick={addTill}
+            >
+              {t('shop.settings.addTill')}
+            </button>
+            {tillError && (
+              <p className="error" role="alert">
+                {tillError}
+              </p>
+            )}
+          </div>
 
-          <label className="checkbox">
-            <input
-              type="checkbox"
-              checked={shop.data?.exclusiveQueues ?? true}
-              disabled={exclusiveBusy || shop.loading}
-              onChange={(e) => toggleExclusive(e.target.checked)}
-            />
-            <span>
-              {t('shop.settings.exclusiveLabel')}
-            </span>
-          </label>
-          {exclusiveError && (
-            <p className="error" role="alert">
-              {exclusiveError}
-            </p>
-          )}
+          <div className="settings-section">
+            <h3>{t('shop.settings.ticketingTitle')}</h3>
+            <label className="checkbox">
+              <input
+                type="checkbox"
+                checked={shop.data?.exclusiveQueues ?? true}
+                disabled={exclusiveBusy || shop.loading}
+                onChange={(e) => toggleExclusive(e.target.checked)}
+              />
+              <span>
+                {t('shop.settings.exclusiveLabel')}
+              </span>
+            </label>
+            {exclusiveError && (
+              <p className="error" role="alert">
+                {exclusiveError}
+              </p>
+            )}
+          </div>
         </div>
       </details>
 

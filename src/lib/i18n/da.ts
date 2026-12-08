@@ -413,10 +413,12 @@ export const da: DeepPartial<typeof en> = {
       remove: 'Fjern',
       removeNamed: 'Fjern {name}',
       confirmRemove: 'Fjern {name}?',
+      queuesTitle: 'Køer',
       tillsTitle: 'Kasser',
       tillAssigned: 'Tilknyttet en kø',
       tillUnassigned: 'Ledig',
       addTill: 'Tilføj kasse',
+      ticketingTitle: 'Billetter',
     },
 
     queueForm: {

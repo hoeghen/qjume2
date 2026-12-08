@@ -418,10 +418,12 @@ export const en = {
       remove: 'Remove',
       removeNamed: 'Remove {name}',
       confirmRemove: 'Remove {name}?',
+      queuesTitle: 'Queues',
       tillsTitle: 'Tills',
       tillAssigned: 'Paired with a queue',
       tillUnassigned: 'Unassigned',
       addTill: 'Add a till',
+      ticketingTitle: 'Ticketing',
     },
 
     queueForm: {
