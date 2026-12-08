@@ -54,6 +54,7 @@ export function AppHeader() {
   // page, which is what e-handelsloven § 7 asks of "permanently reachable".
   const info = <InfoItem />;
   const industries = <IndustriesItem />;
+  const intro = <IntroItem />;
   const privacySettings = <PrivacySettingsItem />;
 
   // The landing page carries the mark at full size already, so it gets the
@@ -65,6 +66,7 @@ export function AppHeader() {
         <AppMenu>
           {languageSwitch}
           {industries}
+          {intro}
           {info}
           {privacySettings}
           <Link to={withLocale('/admin', locale)}>Admin</Link>
@@ -106,6 +108,7 @@ export function AppHeader() {
       <AppMenu>
         {languageSwitch}
         {industries}
+        {intro}
         {info}
         {privacySettings}
         <SignOutItem />
@@ -126,6 +129,13 @@ function IndustriesItem() {
   const { t } = useT();
   const locale = detectLocaleFromPath(useLocation().pathname);
   return <Link to={withLocale('/brancher', locale)}>{t('menu.industries')}</Link>;
+}
+
+/** The business introduction page's way in — alongside Brancher, off /shop. */
+function IntroItem() {
+  const { t } = useT();
+  const locale = detectLocaleFromPath(useLocation().pathname);
+  return <Link to={withLocale('/intro', locale)}>{t('menu.intro')}</Link>;
 }
 
 /**

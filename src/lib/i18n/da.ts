@@ -71,6 +71,7 @@ export const da: DeepPartial<typeof en> = {
     plan: 'Abonnement',
     info: 'Info',
     industries: 'Brancher',
+    intro: 'Sådan virker Qjume',
     privacySettings: 'Privatlivsindstillinger',
     signOut: 'Log ud',
     signedInAs: 'Logget ind som {name}',
