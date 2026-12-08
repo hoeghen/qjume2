@@ -74,6 +74,7 @@ export const en = {
     plan: 'Plan',
     info: 'Info',
     industries: 'Industries',
+    intro: 'Introduction',
     privacySettings: 'Privacy settings',
     signOut: 'Sign out',
     signedInAs: 'Signed in as {name}',

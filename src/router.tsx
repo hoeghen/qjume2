@@ -6,6 +6,7 @@ import { QueueDetail } from './routes/customer/QueueDetail.js';
 import { ShopQueues } from './routes/customer/ShopQueues.js';
 import { ShopHome } from './routes/shop/ShopHome.js';
 import { ShopIndex } from './routes/shop/ShopIndex.js';
+import { ShopWelcome } from './routes/shop/ShopWelcome.js';
 import { QueueFormRoute } from './routes/shop/QueueFormRoute.js';
 import { ServingRoute } from './routes/shop/ServingRoute.js';
 import { Billing } from './routes/shop/Billing.js';
@@ -50,6 +51,7 @@ const ROUTE_CHILDREN = [
     element: <ShopHome />,
     children: [
       { index: true, element: <ShopIndex /> },
+      { path: 'welcome', element: <ShopWelcome /> },
       { path: 'billing', element: <Billing /> },
       { path: 'settings', element: <ShopSettings /> },
       { path: 'q/new', element: <QueueFormRoute /> },

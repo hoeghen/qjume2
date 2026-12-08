@@ -2,12 +2,13 @@ import { useState, type FormEvent } from 'react';
 import { createShop, setQueueStatus } from '../../lib/firestore/writes.js';
 import { createQueue, messageOf, updateShopAddress } from '../../lib/functions.js';
 import { useT } from '../../lib/i18n/LanguageContext.js';
+import { useLocalizedNavigate } from '../../lib/i18n/LocalizedLink.js';
 import { AddressField } from '../../components/AddressField.js';
-import { rememberJustCreated } from './ShopWelcome.js';
 import { QUEUE_DEFAULTS, type Shop } from '../../types/index.js';
 
 export function CreateShop({ ownerUid }: { ownerUid: string }) {
   const { t } = useT();
+  const navigate = useLocalizedNavigate();
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,12 +37,6 @@ export function CreateShop({ ownerUid }: { ownerUid: string }) {
           lng: null,
           geohash: null,
         };
-        // Set before the write, not after: Firestore's local cache applies
-        // the new doc (and fires ShopHome's shopsOwnedBy listener) the moment
-        // the write is issued, well before this await resolves with the
-        // server's ack — setting the flag afterwards would always lose that
-        // race.
-        rememberJustCreated();
         // The shop doc's id is the owner's uid (see createShop), so it's
         // already known here — no round trip to find it before the first
         // queue can be created under it.
@@ -69,6 +64,7 @@ export function CreateShop({ ownerUid }: { ownerUid: string }) {
         // to the serve screen right after — it should not say "closed" the
         // moment they land on it.
         await setQueueStatus(ownerUid, queueId, 'open');
+        navigate('/shop/welcome');
       } catch (e) {
         setError(messageOf(e));
       } finally {
