@@ -44,8 +44,17 @@ export function AddressField({
   const [locating, setLocating] = useState(false);
   const [locateError, setLocateError] = useState<string | null>(null);
   const latestQuery = useRef('');
+  // Set right before setValue() for a suggestion (or "use my location")
+  // result: that's a programmatic fill, not someone typing, so the search
+  // effect below should skip it once rather than immediately re-querying
+  // the very address just picked and popping the dropdown back open.
+  const skipNextSearch = useRef(false);
 
   useEffect(() => {
+    if (skipNextSearch.current) {
+      skipNextSearch.current = false;
+      return;
+    }
     const query = value.trim();
     if (query.length < MIN_QUERY_LENGTH) {
       setSuggestions([]);
@@ -75,6 +84,7 @@ export function AddressField({
   }, [value]);
 
   function choose(suggestion: Suggestion) {
+    skipNextSearch.current = true;
     setValue(suggestion.formatted);
     setSuggestions([]);
     setOpen(false);
@@ -95,6 +105,7 @@ export function AddressField({
           lng: position.coords.longitude,
         })
           .then(({ formatted }) => {
+            skipNextSearch.current = true;
             setValue(formatted);
             setSuggestions([]);
             setOpen(false);
