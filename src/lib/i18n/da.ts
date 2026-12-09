@@ -74,6 +74,7 @@ export const da: DeepPartial<typeof en> = {
     intro: 'Sådan virker Qjume',
     privacySettings: 'Privatlivsindstillinger',
     signOut: 'Log ud',
+    logIn: 'Log ind',
     signedInAs: 'Logget ind som {name}',
     signedInAsOwner: 'Logget ind som {name} (ejer)',
   },

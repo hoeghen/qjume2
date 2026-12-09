@@ -176,20 +176,26 @@ function ShopOwnerItems() {
 }
 
 /**
- * "Log ud", with the address it signs out of beside it, so whoever holds
- * the device can see whose account it is. Only for a real sign-in: an
- * anonymous customer has nothing to sign out of.
+ * "Log ud" while signed in, with the address it signs out of beside it so
+ * whoever holds the device can see whose account it is; once actually
+ * signed out, the same slot becomes "Log ind" instead of disappearing, so
+ * there's always a way back in from the menu. An anonymous customer counts
+ * as signed out here — there's nothing of theirs to sign out of, and "Log
+ * ind" is just as much their way to a real account.
  */
 function SignOutItem() {
   const { t } = useT();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   // Signing out flips `user` to null as soon as it succeeds — the same
   // instant the busy spinner would otherwise appear. Keeping this rendered
-  // through that flip (rather than the plain `if (!user) return null`) is
+  // through that flip (rather than switching to LoginItem immediately) is
   // what gives the automatic busy spinner (src/lib/activity.ts) a connected
   // button to attach to for the call's whole duration.
   const [signingOut, setSigningOut] = useState(false);
-  if ((!user || user.isAnonymous) && !signingOut) return null;
+  // Nothing yet while the first auth state is still resolving — "Log ind"
+  // would otherwise flash on every page load before a real session loads.
+  if (loading) return null;
+  if ((!user || user.isAnonymous) && !signingOut) return <LoginItem />;
   return (
     <button
       type="button"
@@ -209,6 +215,22 @@ function SignOutItem() {
       <span>{t('menu.signOut')}</span>
       {user?.email && <span className="app-menu-email">{user.email}</span>}
     </button>
+  );
+}
+
+/**
+ * The way back in once signed out — straight to the sign-in form
+ * (`?signin=1`, see ShopHome), not the create/sign-in choice, since
+ * choosing to log in already answers that. Same slot/styling as the
+ * sign-out row it replaces.
+ */
+function LoginItem() {
+  const { t } = useT();
+  const locale = detectLocaleFromPath(useLocation().pathname);
+  return (
+    <Link className="app-menu-signout" to={`${withLocale('/shop', locale)}?signin=1`}>
+      {t('menu.logIn')}
+    </Link>
   );
 }
 

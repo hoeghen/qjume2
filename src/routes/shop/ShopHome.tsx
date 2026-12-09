@@ -38,12 +38,16 @@ export function ShopHome() {
   const { user, loading: authLoading } = useAuth();
   const [params] = useSearchParams();
   // Past the two-choice welcome: chosen just now, chosen before signing in
-  // (the magic link brings them back here), or arriving from the intro page.
+  // (the magic link brings them back here), arriving from the intro page, or
+  // from the menu's "Log ind" (?signin=1) once signed out — straight to the
+  // sign-in form, not the create/sign-in choice, and without remembering
+  // choseCreate, which is only for someone who actually picked "create".
   const [pastWelcome, setPastWelcome] = useState(() => {
     if (params.get('create') === '1') {
       rememberChoseCreate();
       return true;
     }
+    if (params.get('signin') === '1') return true;
     return choseCreate();
   });
   // CreateShop's own write lands (and this flips `owned` on) well before the
