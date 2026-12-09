@@ -77,6 +77,7 @@ export const en = {
     intro: 'Introduction',
     privacySettings: 'Privacy settings',
     signOut: 'Sign out',
+    logIn: 'Log in',
     signedInAs: 'Signed in as {name}',
     signedInAsOwner: 'Signed in as {name} (owner)',
   },
