@@ -71,9 +71,12 @@ function loadGtag(): void {
   if (loaded || typeof document === 'undefined') return;
   loaded = true;
   window.dataLayer = window.dataLayer || [];
-  window.gtag = function gtag(...args: unknown[]) {
-    window.dataLayer!.push(args);
-  };
+  // Must push the real `arguments` object, exactly as Google's snippet does:
+  // gtag.js ignores a plain array (what `...args` would give), so config and
+  // every event — the ShopWelcome conversion included — silently did nothing.
+  window.gtag = function gtag() {
+    window.dataLayer!.push(arguments);
+  } as (...args: unknown[]) => void;
   window.gtag('js', new Date());
   window.gtag('config', ADS_ID);
   const script = document.createElement('script');
